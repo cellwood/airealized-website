@@ -1,7 +1,8 @@
 # The AI Realized website
 
 This repository publishes the site at airealized.org with GitHub Pages. Today the site is the people pages
-(`/people/`) and a front page that sends visitors to www.airealizedsummit.com. The rest of the AI Realized website
+(`/people/`), a page for each talk and panel (`/talks/`) and a front page that sends visitors to
+www.airealizedsummit.com. The rest of the AI Realized website
 moves here later.
 
 ## What is here
@@ -9,8 +10,8 @@ moves here later.
 | Path | What it is |
 | --- | --- |
 | `site/` | The site's own pages: the front page and the "not found" page. |
-| `website-kit/src/` | The page template, the stylesheets, the font files and the one script for the person pages and the people list. A copy: the master is kept with the Platform that holds the profiles. |
-| `.github/workflows/build-site.yml` | The build. It copies `site/`, builds the people pages from the Platform's API, and publishes to GitHub Pages. |
+| `website-kit/src/` | The page templates, the stylesheets, the font files and the one script for the person pages, the people list and the talk and panel pages. A copy: the master is kept with the Platform that holds the profiles. |
+| `.github/workflows/build-site.yml` | The build. It copies `site/`, builds the people pages and the talk and panel pages from the Platform's API, and publishes to GitHub Pages. |
 
 ## What is never here
 

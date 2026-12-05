@@ -22,9 +22,11 @@ export function step(index, count, direction) {
 
 // The address of YouTube's no-cookie player for one video: it starts by itself with the sound off, plays in
 // the frame on a phone, and answers this page's messages.
-export function playerAddress(video, origin) {
+export function playerAddress(video, origin, start) {
   if (!/^[A-Za-z0-9_-]{6,20}$/.test(video)) return null;
-  return `${PLAYER}/embed/${video}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(origin)}`;
+  // Where this person starts speaking in the recording, in seconds, when the page gave one.
+  const at = /^[1-9][0-9]{0,4}$/.test(String(start ?? '')) ? `&start=${start}` : '';
+  return `${PLAYER}/embed/${video}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&origin=${encodeURIComponent(origin)}${at}`;
 }
 
 // What the page says to the player: that it is listening, and what to do.
@@ -88,6 +90,28 @@ function arrows() {
   }
 }
 
+// A row of the hub layout: four or more cards under one heading, newest on the left. The row starts at its left
+// end and its position counts from there.
+function rows() {
+  for (const scroller of document.querySelectorAll('.hb-scroll')) {
+    const row = scroller.querySelector('.hb-cards');
+    const newer = scroller.querySelector('.hb-prev');
+    const older = scroller.querySelector('.hb-next');
+    if (!row || !newer || !older) continue;
+    const update = () => {
+      const hidden = row.scrollWidth - row.clientWidth;
+      newer.hidden = hidden <= 4 || row.scrollLeft <= 4;
+      older.hidden = hidden <= 4 || row.scrollLeft >= hidden - 4;
+    };
+    const move = (direction) => row.scrollBy({ left: direction * Math.max(240, row.clientWidth * 0.8), behavior: 'smooth' });
+    newer.addEventListener('click', () => move(-1));
+    older.addEventListener('click', () => move(1));
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ the list view
 
 // A list view that closes stops what it was playing.
@@ -95,8 +119,11 @@ function stopList(panel) {
   for (const media of panel.querySelectorAll('audio')) media.pause();
   for (const video of panel.querySelectorAll('details.player[open]')) {
     video.open = false;
+    // The frame is put back as it was before it was opened: a new frame that has loaded nothing, so nothing
+    // plays. Loading the same address again would start the video out of sight, because the address asks the
+    // player to play at once.
     const frame = video.querySelector('iframe');
-    if (frame) frame.src = frame.src; // loading the frame again puts the player back to its start, not playing
+    if (frame) frame.replaceWith(frame.cloneNode(false));
   }
 }
 
@@ -197,7 +224,7 @@ function ribbon(dialog) {
     // The styles read these two: what kind of frame is showing, and whether there is one before it.
     dialog.dataset.now = kind;
     dialog.dataset.first = String(at === 0);
-    const address = kind === 'video' ? playerAddress(frame.dataset.video || '', location.origin) : null;
+    const address = kind === 'video' ? playerAddress(frame.dataset.video || '', location.origin, frame.dataset.start) : null;
     if (address) {
       // The video plays in the frame, from YouTube's no-cookie player, with the sound off. The frame's request
       // says which site embeds it and nothing more, which the player needs to start at all.
@@ -364,10 +391,30 @@ function ribbon(dialog) {
 
 function ribbons() {
   if (typeof HTMLDialogElement === 'undefined') return;
+  // One ribbon for one dialog, however many buttons open it.
+  const stories = new Map();
+  const storyOf = (id) => {
+    if (!stories.has(id)) {
+      const dialog = document.getElementById(id);
+      stories.set(id, dialog && dialog.querySelector('.tl-frame') ? ribbon(dialog) : null);
+    }
+    return stories.get(id);
+  };
+  // In a list view, an item's button opens the ribbon at that item (version 3). It is shown only here, because
+  // without this script there is no ribbon to open.
+  for (const button of document.querySelectorAll('.tl-go[data-ribbon]')) {
+    const story = storyOf(button.dataset.ribbon);
+    if (!story) continue;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const panel = button.closest('[popover]');
+      if (panel && typeof panel.hidePopover === 'function') panel.hidePopover();
+      story.open(Number(button.dataset.at) || 0);
+    });
+  }
   for (const button of document.querySelectorAll('.tl-open[data-ribbon]')) {
-    const dialog = document.getElementById(button.dataset.ribbon);
-    if (!dialog || !dialog.querySelector('.tl-frame')) continue;
-    const story = ribbon(dialog);
+    const story = storyOf(button.dataset.ribbon);
+    if (!story) continue;
     button.addEventListener('click', (event) => {
       // The card opens its ribbon in place of its list view, at the item that was clicked: the big picture and
       // the first line are the first item, and each small picture is an item further on.
@@ -378,8 +425,151 @@ function ribbons() {
   }
 }
 
+// ------------------------------------------------------------------------------------------------ the podcast player
+
+// The player of an episode card in the hub layout. It is the player of the site's episode pages, drawn to fit a
+// card: play and pause, a row of bars to seek on, the time, the sound, back 15 seconds, forward 30 seconds and
+// the speed. Nothing is fetched until the visitor presses play.
+
+// A time as the player writes it: 0:07, 12:40, 1:02:03.
+export function clock(seconds) {
+  const t = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+  const s = Math.floor(t % 60);
+  const m = Math.floor(t / 60);
+  const two = (x) => String(x).padStart(2, '0');
+  return m >= 60 ? `${Math.floor(m / 60)}:${two(m % 60)}:${two(s)}` : `${m}:${two(s)}`;
+}
+
+// The heights of the bars, each between 0.16 and 1. They are made from the audio file's address, so an episode
+// always draws the same shape, here and on its own page.
+export function waveHeights(seed, count) {
+  let x = 0;
+  for (let i = 0; i < seed.length; i += 1) x = (Math.imul(x, 31) + seed.charCodeAt(i)) >>> 0;
+  const out = [];
+  for (let j = 0; j < count; j += 1) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const base = 0.3 + ((x >>> 16) % 70) / 100;
+    const envelope = 0.72 + 0.28 * Math.sin((j / count) * Math.PI * 3.1);
+    out.push(Math.max(0.16, Math.min(1, base * envelope)));
+  }
+  return out;
+}
+
+// The shapes of the four signs, as the site's player draws them.
+const PLAY = 'M8 5v14l11-7z';
+const PAUSE = 'M6 5h4v14H6zM14 5h4v14h-4z';
+const SOUND = 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z';
+const MUTED = 'M3 9v6h4l5 5V4L7 9H3zm16.6 3l2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z';
+function sign(shape) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', shape);
+  svg.append(path);
+  return svg;
+}
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+
+function players() {
+  const all = [];
+  for (const box of document.querySelectorAll('.hb-player')) {
+    const audio = box.querySelector('audio');
+    if (!audio) continue;
+    all.push(audio);
+    const make = (tag, name, label, shape) => {
+      const el = document.createElement(tag);
+      el.className = name;
+      if (tag === 'button') el.type = 'button';
+      if (label) el.setAttribute('aria-label', label);
+      if (shape) el.append(sign(shape));
+      return el;
+    };
+    const play = make('button', 'hb-pl-play', 'Play episode', PLAY);
+    const wave = make('div', 'hb-pl-wave', 'Seek');
+    wave.setAttribute('role', 'slider');
+    wave.tabIndex = 0;
+    const bars = waveHeights(audio.getAttribute('src') ?? '', 30).map((h) => {
+      const bar = document.createElement('i');
+      bar.style.height = `${Math.round(h * 100)}%`;
+      wave.append(bar);
+      return bar;
+    });
+    const time = make('span', 'hb-pl-time');
+    const mute = make('button', 'hb-pl-mute', 'Turn the sound off', SOUND);
+    const row = make('div', 'hb-pl-row');
+    row.append(play, wave, time, mute);
+    const back = make('button', '', 'Back 15 seconds');
+    back.textContent = 'Back 15s';
+    const forward = make('button', '', 'Forward 30 seconds');
+    forward.textContent = 'Forward 30s';
+    const speed = make('button', '', 'Speed');
+    speed.textContent = '1x';
+    const chips = make('div', 'hb-pl-chips');
+    chips.append(back, forward, speed);
+    box.append(row, chips);
+    audio.removeAttribute('controls');
+    box.classList.add('on');
+
+    const paint = () => {
+      const length = audio.duration || 0;
+      const done = length ? Math.floor((audio.currentTime / length) * bars.length) : 0;
+      bars.forEach((bar, i) => bar.classList.toggle('on', i < done));
+      time.textContent = length ? `${clock(audio.currentTime)} / ${clock(length)}` : clock(audio.currentTime);
+    };
+    play.addEventListener('click', () => {
+      if (!audio.paused) return audio.pause();
+      // One episode at a time.
+      for (const other of all) if (other !== audio) other.pause();
+      return audio.play().catch(() => undefined);
+    });
+    audio.addEventListener('play', () => {
+      play.replaceChildren(sign(PAUSE));
+      play.setAttribute('aria-label', 'Pause');
+    });
+    audio.addEventListener('pause', () => {
+      play.replaceChildren(sign(PLAY));
+      play.setAttribute('aria-label', 'Play episode');
+    });
+    audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('loadedmetadata', paint);
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      paint();
+    });
+    wave.addEventListener('click', (event) => {
+      const r = wave.getBoundingClientRect();
+      if (audio.duration && r.width > 0) audio.currentTime = Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) * audio.duration;
+      paint();
+    });
+    wave.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') audio.currentTime += 10;
+      if (event.key === 'ArrowLeft') audio.currentTime -= 10;
+    });
+    mute.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      mute.replaceChildren(sign(audio.muted ? MUTED : SOUND));
+      mute.setAttribute('aria-label', audio.muted ? 'Turn the sound on' : 'Turn the sound off');
+    });
+    back.addEventListener('click', () => {
+      audio.currentTime = Math.max(0, audio.currentTime - 15);
+    });
+    forward.addEventListener('click', () => {
+      audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 30);
+    });
+    speed.addEventListener('click', () => {
+      const next = SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length] ?? 1;
+      audio.playbackRate = next;
+      speed.textContent = `${next}x`;
+    });
+    paint();
+  }
+}
+
 if (typeof document !== 'undefined') {
   arrows();
+  rows();
   lists();
   ribbons();
+  players();
 }

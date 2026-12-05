@@ -57,14 +57,22 @@ a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outlin
 .item.plain { grid-column: 1 / -1; }
 .item.plain .item-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.5rem; padding: 0.9rem 1.2rem; }
 .item.plain .facts, .item.plain .also { margin: 0; }
-/* A video shows YouTube's picture of it with a play button. Opening it puts the player in the picture's place. */
+/* A video shows its picture with a round play button in the middle: a white triangle on a dark translucent
+   circle, as video players show it (her note of December 2, 2026). The whole picture is what is clicked. Opening
+   it puts the player in the picture's place and starts the video, and the picture with its button is gone: a
+   button left behind would close the player while the video's sound went on. The button's name, "Play the
+   video", is read to a screen reader and is not shown. A card on a person page carries the same button. */
 .player { margin: 0; width: 100%; }
 .player summary { display: block; position: relative; cursor: pointer; list-style: none; }
 .player summary::-webkit-details-marker { display: none; }
 .player .thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--air-charcoal); }
-.player .play { position: absolute; left: 0.8rem; bottom: 0.8rem; padding: 0.55rem 1.1rem; border-radius: var(--air-button-radius); background: var(--air-button-bg); color: var(--air-button-text); font-size: var(--air-size-small); line-height: 1.2; }
-.player[open] .thumb { display: none; }
-.player[open] .play { position: static; display: inline-block; margin: 0.6rem 0.8rem; }
+.play-button { position: absolute; top: 50%; left: 50%; width: clamp(2.75rem, 16%, 4.5rem); aspect-ratio: 1; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: var(--air-white); }
+.play-button svg { display: block; width: 58%; height: 58%; }
+.player summary:hover .play-button, .player summary:focus-visible .play-button, .tl-open:hover .play-button, .tl-open:focus-visible .play-button { background: rgba(0, 0, 0, 0.8); }
+/* With the keyboard on it, the picture has a line just inside its edge and the button a white ring. */
+.player summary:focus-visible { outline: 3px solid var(--air-white); outline-offset: -6px; }
+.player summary:focus-visible .play-button { box-shadow: 0 0 0 3px var(--air-white); }
+.player[open] summary { display: none; }
 .player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 audio.player { display: block; width: calc(100% - 2.4rem); margin: 1.2rem 1.2rem 0; }
 
@@ -111,8 +119,18 @@ audio.player { display: block; width: calc(100% - 2.4rem); margin: 1.2rem 1.2rem
 .k-episode .tl-picture { background: var(--air-teal-deep); }
 .k-article .tl-picture:not(:has(.tl-lead)) { background: var(--air-teal-deep); }
 .tl-lead { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Version 3 of the page: the pale goldenrod tint, not charcoal, is behind a picture that does not fill its block
+   and behind a block with no picture (her later list of November 23, 2026, item 4, and her answer of November 24).
+   A block in the color of its kind, and a logo's white, are more specific rules and stay. */
+:where(.speaker) .tl-image, :where(.speaker) .tl-picture { background: var(--sp-pale); }
 /* A podcast's square art sits whole in the middle of its colored block. */
 .tl-lead.art { box-sizing: border-box; padding: 5% 0; }
+/* A picture taller than it is wide, such as the cover of a readout, does not touch the top and bottom of its
+   frame: it has a margin of 7 percent of the frame's height above and below, smaller than the space at its sides,
+   and a faint shadow, so it reads as a page (her note of November 24, 2026). A percentage here is of the frame's
+   width, and 7 percent of the height of a frame 16 wide to 9 high is 3.9 percent of its width. The shadow follows
+   the picture itself, not the box it is drawn in. */
+.tl-lead.tall, .tl-frame-picture.tall { box-sizing: border-box; padding: 3.9% 0; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.3)); }
 /* The small pictures: the next items of the appearance, in the order the ribbon plays them. */
 .tl-minis { position: absolute; left: 0.4rem; bottom: 0.4rem; display: flex; gap: 0.25rem; }
 .tl-mini { display: block; width: 2rem; height: 1.25rem; box-sizing: border-box; border: 1.5px solid var(--air-white); border-radius: 3px; object-fit: cover; background: var(--air-charcoal); }
@@ -126,6 +144,9 @@ audio.player { display: block; width: calc(100% - 2.4rem); margin: 1.2rem 1.2rem
 .tl-open:hover .tl-line { text-decoration: underline; text-decoration-color: var(--air-teal); text-underline-offset: 0.15em; }
 .tl-tags { list-style: none; margin: 0.35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; font-size: 0.75rem; line-height: 1.3; }
 .tl-tags li { padding: 0.12rem 0.55rem; border-radius: 0.8rem; background: rgba(0, 0, 0, 0.07); color: var(--air-charcoal); }
+/* Under a card: the link to its recording's own page (a talk's or a panel's page). */
+.tl-pages { margin: 0.4rem 0 0; font-size: var(--air-size-small); line-height: 1.35; }
+.tl-pages a { color: var(--air-teal); text-underline-offset: 0.15em; }
 
 /* The arrows show only when the row holds more cards than fit, which the script decides. */
 .tl-arrow { position: absolute; top: calc(4.2rem + var(--tl-card) * 0.28); z-index: 1; width: 2.6rem; height: 2.6rem; margin-top: -1.3rem; padding: 0; border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 50%; background: var(--air-white); color: var(--air-black); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -222,6 +243,137 @@ html:has(.tl-ribbon[open]) { overflow: hidden; }
   .tl-rb-prev, .tl-rb-next { position: static; width: auto; height: auto; margin: 1rem 0.8rem 0; }
 }
 
+/* The review list under a page opened by its share link (the reader's share.ts and review.ts): each part of the
+   page with its own controls. It is on no public page. */
+/* The section is as wide as the window, for the band it starts with (rv-start, with the note's colors at the end
+   of this file). What is in the band and under it has the width of the text (rv-in). */
+.rv { margin: 0; padding: 0 0 clamp(2rem, 5vw, 4rem); }
+.rv-in { box-sizing: content-box; max-width: 60rem; margin: 0 auto; padding: 0 var(--air-gutter); }
+.rv h3 { margin: 2rem 0 0.6rem; font-size: var(--air-size-large); }
+.rv-list { list-style: none; margin: 0; padding: 0; }
+.rv-row { display: grid; gap: 0.6rem 1.5rem; padding: 1rem 0; border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.rv-row p { margin: 0; }
+.rv-about { color: var(--air-charcoal); opacity: 0.8; }
+.rv-badge { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.8rem; }
+.rv-latest, .rv-saved { margin-top: 0.3rem; font-weight: 600; }
+.rv-form { display: grid; gap: 0.5rem; }
+.rv-form input[type="text"], .rv-form textarea { box-sizing: border-box; width: 100%; max-width: 32rem; padding: 0.45rem 0.6rem; font: inherit; font-weight: var(--air-weight); border: 1px solid var(--air-charcoal); border-radius: 4px; }
+.rv-form textarea { resize: vertical; }
+.rv-hint { display: block; margin: 0.2rem 0 0.35rem; font-size: 0.85rem; opacity: 0.8; }
+.rv-latest { white-space: pre-line; }
+.rv-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rv-form button { padding: 0.5rem 1rem; font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid var(--air-charcoal); border-radius: 999px; cursor: pointer; }
+.rv-form button:hover, .rv-form button:focus-visible { background: var(--air-charcoal); color: var(--air-white); }
+@media (min-width: 768px) { .rv-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* The controls of each part (her message of November 24, 2026): the photo, a choice with "Save", one block for
+   each row of a detail, a box with its own line for each practical detail, and the entries under "Your work". */
+.rv-do { display: grid; gap: 1rem; align-content: start; }
+.rv-form label { display: block; font-weight: 600; }
+.rv-form label .rv-hint { font-weight: var(--air-weight); }
+.rv-form select, .rv-form input[type="file"] { display: block; max-width: 100%; padding: 0.4rem 0.5rem; font: inherit; font-weight: var(--air-weight); border: 1px solid var(--air-charcoal); border-radius: 4px; background: var(--air-white); }
+.rv-form input[type="file"] { width: 100%; max-width: 32rem; box-sizing: border-box; }
+.rv-set, .rv-one { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rv-set legend, .rv-one legend { padding: 0; font-weight: 600; }
+/* What a row says sits inside its box, above the choices, however long it is. */
+.rv-one legend { float: left; width: 100%; margin: 0 0 0.3rem; }
+.rv-one .rv-choice { clear: both; }
+.rv-set label, .rv-choice label { display: inline-block; margin: 0.2rem 1.1rem 0.2rem 0; font-weight: var(--air-weight); }
+.rv-set input, .rv-choice input { margin: 0 0.3rem 0 0; }
+/* One row of a detail: what it says, the three choices, and its boxes, which "Edit" opens. Where a browser cannot
+   tell which choice is made from the stylesheet, the boxes are always open. */
+.rv-one { padding: 0.7rem 0.9rem; border: 1px solid rgba(0, 0, 0, 0.18); border-radius: 8px; }
+.rv-choice { display: block; }
+.rv-edit { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.rv-one .rv-edit { display: none; }
+.rv-one:has(input[value="edit"]:checked) .rv-edit { display: grid; }
+.rv-one:has(input[value="remove"]:checked) legend { text-decoration: line-through; opacity: 0.6; }
+@supports not selector(:has(*)) { .rv-one .rv-edit { display: grid; } }
+.rv-add summary { display: inline-block; padding: 0.5rem 1rem; border: 1px dashed var(--air-charcoal); border-radius: 999px; font-weight: 600; cursor: pointer; list-style: none; }
+.rv-add summary::-webkit-details-marker { display: none; }
+.rv-add summary::before { content: "+ "; }
+.rv-add[open] summary { border-style: solid; }
+.rv-add summary:focus-visible { outline: 3px solid var(--air-black); outline-offset: 2px; }
+.rv-photo { display: block; width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; }
+.rv-work > .rv-buttons { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.rv-saved { padding: 0.35rem 0.7rem; border-radius: 6px; background: color-mix(in srgb, var(--air-teal) 15%, var(--air-white)); }
+.rv-date label { display: inline-block; margin-right: 0.9rem; }
+.rv-saved.rv-not { background: color-mix(in srgb, var(--air-goldenrod) 30%, var(--air-white)); }
+
+/* The hub layout of a person page (hub.ts): fixed sections under one heading each, the same for everyone. A
+   section with nothing to show is not in the page, so no rule here ever has to hide one. The cards are the
+   timeline's cards, one size in every section, in a row that uses the width of the page. */
+.hub { --tl-card: clamp(13rem, 21vw, 15.5rem); --hb-photo: 4.75rem; }
+/* The header: the photo beside the name and title, and no more band than they need, so About starts within the
+   first screen of a laptop. */
+.hub .person-header { grid-template-columns: var(--hb-photo) minmax(0, 1fr); gap: 0.9rem 1.1rem; align-items: center; padding-top: 0.5rem; padding-bottom: 1.5rem; }
+.hub .person-header .avatar { width: var(--hb-photo); height: var(--hb-photo); }
+.hub .person-header .avatar.initials { font-size: calc(var(--hb-photo) * 0.36); }
+.hub .person-header h1 { font-size: var(--air-size-h3); }
+.hub .person-header .role-line { margin-top: 0.3rem; font-size: var(--air-size-text); }
+.hb-more { grid-column: 1 / -1; }
+.hb-more > :first-child { margin-top: 0; }
+.hub .person-body { padding-top: clamp(1.5rem, 3vw, 2.25rem); }
+.hb-location { margin: 0.5rem 0 0; font-size: var(--air-size-small); line-height: 1.4; opacity: 0.9; }
+.hb-lines { list-style: none; margin: 1.1rem 0 0; padding: 0; max-width: 46rem; font-size: var(--air-size-text); line-height: 1.4; }
+.hb-lines li { padding: 0.15rem 0 0.15rem 1.1rem; position: relative; }
+.hb-lines li::before { content: ""; position: absolute; left: 0; top: 0.75em; width: 0.45rem; height: 2px; background: currentColor; }
+.hb-open { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1.3rem 0 0; font-size: var(--air-size-small); line-height: 1.3; }
+.hb-open-word { margin-right: 0.3rem; font-weight: var(--air-weight-bold); }
+.hb-open-label { border: 1px solid currentColor; padding: 0.3rem 0.9rem; border-radius: var(--air-button-radius); }
+.person-header .hb-open .button { background: var(--air-white); color: var(--air-black); border-color: var(--air-white); }
+.people .hb-section h3 { margin: 0 0 0.5rem; font-size: var(--air-size-text); font-weight: var(--air-weight-bold); line-height: 1.3; }
+.hb-expertise { margin: 0 0 1rem; padding: 0 0 0 1.1rem; max-width: 46rem; }
+.hb-expertise li { margin: 0 0 0.3rem; }
+.hb-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: var(--air-size-small); line-height: 1.3; }
+.hb-topics li { border: 1px solid rgba(0, 0, 0, 0.3); border-radius: var(--air-button-radius); }
+.hb-topics li, .hb-topics li a { display: block; }
+.hb-topics li:not(:has(a)), .hb-topics li a { padding: 0.3rem 0.9rem; }
+.person-body .hb-topics li a { color: var(--air-black); text-decoration: none; }
+.person-body .hb-topics li a:hover { text-decoration: underline; text-decoration-color: var(--air-teal); }
+/* The cards under a heading. One spans the width, with its picture beside its lines. Two or three sit side by
+   side. Four or more are a row that scrolls, newest on the left, with arrows the script shows when it overflows. */
+/* One row of cards for each kind of work. Every card is the one size, whether the row holds one or twenty, and
+   the row is as wide as the page. When it holds more than fit it scrolls, and the script shows the arrows. */
+.hb-scroll { position: relative; }
+.hb-cards { list-style: none; margin: 0; padding: 0 0 1rem; display: flex; gap: var(--tl-gap, 0.9rem); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.hb-cards .tl-card { flex: none; width: var(--tl-card); }
+.hb-scroll .tl-arrow { top: calc(1.9rem + var(--tl-card) * 0.28); }
+.hb-prev { left: -0.6rem; }
+.hb-next { right: -0.6rem; }
+.hb-featured { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 2rem; }
+.hb-featured .hb-scroll { flex: none; max-width: 100%; }
+.hb-quotes { display: grid; gap: 1rem; flex: 1 1 18rem; max-width: 46rem; }
+.hb-quotes blockquote { margin: 0; padding: 0 0 0 1.2rem; border-left: 4px solid var(--air-teal); font-size: var(--air-size-large); line-height: 1.35; }
+.hb-quotes blockquote p { margin: 0; }
+.hb-quotes blockquote p::before { content: "\201C"; }
+.hb-quotes blockquote p::after { content: "\201D"; }
+/* A compact list: one line for each entry, the main words first, the rest after them in a lighter weight. */
+.hb-list { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
+.hb-list li { padding: 0.55rem 0; border-top: 1px solid rgba(0, 0, 0, 0.12); line-height: 1.4; }
+.hb-list li:first-child { border-top: 0; padding-top: 0; }
+.hb-list b { font-weight: var(--air-weight-bold); }
+.hb-rest { color: var(--air-charcoal); font-size: var(--air-size-small); }
+.hb-main + .hb-rest { margin-left: 0.5rem; }
+.hb-about { display: block; margin-top: 0.15rem; color: var(--air-charcoal); }
+.hb-groups { display: grid; gap: 1.8rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.hb-details { margin: 0; display: grid; gap: 0.8rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); max-width: 52rem; }
+.hb-details dt { font-size: var(--air-size-small); color: var(--air-charcoal); }
+.hb-details dd { margin: 0.1rem 0 0; }
+.hb-kit { margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+/* The request form: what it is about, then who is asking and the particulars, then anything else, kept apart. */
+.hb-request { max-width: 46rem; }
+.hb-request fieldset { margin: 0 0 1.2rem; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
+.hb-request legend { padding: 0; margin: 0 0 0.5rem; font-weight: var(--air-weight-bold); }
+.hb-choice { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.hb-fields { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.hb-field { margin: 0 0 1rem; }
+.hb-field label { display: block; margin: 0 0 0.25rem; font-size: var(--air-size-small); }
+.hb-field input, .hb-field textarea { box-sizing: border-box; width: 100%; padding: 0.6rem 0.75rem; border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 8px; background: var(--air-white); color: var(--air-black); font: inherit; }
+.hb-field input:focus-visible, .hb-field textarea:focus-visible { outline: 3px solid var(--air-teal); outline-offset: 1px; }
+.hb-optional, .hb-hint { color: var(--air-charcoal); font-size: var(--air-size-small); }
+.hb-hint { display: block; margin-top: 0.2rem; }
+.hb-private { margin: 0 0 1rem; color: var(--air-charcoal); font-size: var(--air-size-small); }
+
 /* The people list: round photos with the name under each, as on an event page. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 3rem 2.5rem; text-align: center; }
 .card .avatar { width: 9rem; height: 9rem; margin: 0 auto; }
@@ -241,12 +393,27 @@ html:has(.tl-ribbon[open]) { overflow: hidden; }
 
 @media (min-width: 768px) {
   .person-header { grid-template-columns: auto 1fr; gap: 4vw; align-items: center; }
+  /* The hub's header on a wide screen: a larger photo, with the expertise lines and "Open to" beside it too. */
+  .hub { --hb-photo: 8.5rem; }
+  .hub .person-header { grid-template-columns: var(--hb-photo) minmax(0, 1fr); gap: 0.9rem 2rem; }
+  .hub .person-header:has(.hb-more) { align-items: start; }
+  .hub .person-header:has(.hb-more) .avatar { grid-row: 1 / span 2; }
+  .hub .person-header h1 { font-size: var(--air-size-h2); }
+  .hub .person-header .role-line { font-size: var(--air-size-large); }
+  .hb-more { grid-column: 2; }
 }
 
 /* The note at the top of a private preview. The reader and the control center add it. The published page never has it. */
 .preview-note { background: #fff7e0; border-bottom: 2px solid #8a5a00; color: #222; padding: 12px var(--air-gutter); margin: 0; font-size: 1rem; line-height: 1.5; }
 .preview-note p { max-width: 60rem; margin: 0; }
 .preview-note a { color: inherit; }
+/* Where a person's page ends and the review section of their share link begins (her note of December 3, 2026,
+   approved December 4): a band across the whole width of the window in the colors of the note above, so the two
+   things on the link that are not the person's page look alike and look like nothing on the page. */
+.rv-start { margin: 0 0 clamp(1.5rem, 4vw, 2.5rem); padding: clamp(1.25rem, 3vw, 2rem) 0; background: #fff7e0; color: #222; border-top: 6px solid #8a5a00; border-bottom: 2px solid #8a5a00; }
+.rv-start h2 { margin: 0 0 0.4rem; color: inherit; font-weight: var(--air-weight-bold); }
+.rv-start .rv-aside { font-weight: var(--air-weight); }
+.rv-start p { margin: 0; font-size: var(--air-size-text); line-height: 1.5; }
 
 /* How a photo is framed in its circle: where it sits (px, py), the point it is enlarged around (ox, oy) and by
    how much (z). These rules are generated by src/frame.ts. A test fails if the two differ. */
@@ -292,3 +459,398 @@ html:has(.tl-ribbon[open]) { overflow: hidden; }
 .z-280{--z:2.8}
 .z-290{--z:2.9}
 .z-300{--z:3}
+
+/* ---- The hub, part B (her batch of November 19, 2026): the header's buttons, "At a glance", the podcast card
+   with the site's player, picture cards for articles, the labels on an event card, and "What people say". */
+.hb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.4rem; }
+.hb-actions .hb-open { margin: 0; }
+.person-header .hb-actions .button { background: var(--air-white); color: var(--air-black); border-color: var(--air-white); }
+.hb-closing { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.hb-glance { margin: 0; display: grid; gap: 0.9rem 2.2rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.hb-glance dt { font-size: var(--air-size-small); color: var(--air-charcoal); }
+.hb-glance dd { margin: 0.1rem 0 0; line-height: 1.35; }
+.hb-linkedin { margin: 1.2rem 0 0; }
+.tl-note { letter-spacing: 0.04em; }
+.tl-badge { display: inline-block; margin: 0 0 0.3rem; padding: 0.1rem 0.55rem; border: 1px solid var(--air-teal); border-radius: 999px; color: var(--air-teal); font-size: 0.75rem; font-weight: var(--air-weight-bold); line-height: 1.4; }
+
+.hb-art .hb-art-link { display: block; color: inherit; text-decoration: none; }
+.hb-art-link:focus-visible { outline: 3px solid var(--air-black); outline-offset: 3px; border-radius: 14px; }
+.hb-art-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 0.98rem; font-weight: var(--air-weight-bold); line-height: 1.3; }
+a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-color: var(--air-teal); text-underline-offset: 0.15em; }
+
+.hb-pod { flex: none; width: var(--tl-card); scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--air-charcoal); color: var(--air-white); }
+.hb-pod-art { aspect-ratio: 1; background: var(--air-teal-deep); }
+.hb-pod-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hb-pod-body { flex: 1; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.8rem 0.9rem 0.9rem; }
+.hb-pod-body p { margin: 0; }
+.hb-pod-show { font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.3; opacity: 0.85; }
+.people .hb-section .hb-pod-title { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 0.98rem; font-weight: var(--air-weight-bold); line-height: 1.3; color: var(--air-white); }
+.person-body .hb-pod-title a { color: var(--air-white); text-decoration: none; }
+.person-body .hb-pod-title a:hover { text-decoration: underline; }
+.hb-pod-role { font-size: 0.8rem; opacity: 0.85; }
+.hb-pod-quote { margin: 0; padding: 0 0 0 0.7rem; border-left: 3px solid var(--air-cyan); font-size: 0.9rem; line-height: 1.35; }
+.hb-pod-quote p::before { content: "\201C"; }
+.hb-pod-quote p::after { content: "\201D"; }
+.hb-player { margin-top: auto; padding-top: 0.3rem; }
+.hb-player audio { display: block; width: 100%; }
+.hb-player.on audio { display: none; }
+.hb-pl-row { display: flex; align-items: center; gap: 0.5rem; }
+.hb-pl-play { flex: none; display: flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: 50%; background: var(--air-white); color: var(--air-charcoal); cursor: pointer; }
+.hb-pl-play svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.hb-pl-wave { flex: 1 1 auto; min-width: 0; height: 2.2rem; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.hb-pl-wave i { flex: 1 1 auto; display: block; border-radius: 1px; background: rgba(255, 255, 255, 0.3); }
+.hb-pl-wave i.on { background: var(--air-cyan); }
+.hb-pl-time { flex: none; font-size: 0.7rem; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.85; }
+.hb-pl-mute { flex: none; padding: 0.2rem; border: 0; background: none; color: inherit; cursor: pointer; }
+.hb-pl-mute svg { display: block; width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.hb-pl-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.hb-pl-chips button { padding: 0.2rem 0.6rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.72rem; line-height: 1.4; cursor: pointer; }
+.hb-pl-chips button:hover { background: rgba(255, 255, 255, 0.12); }
+.hb-pl-play:focus-visible, .hb-pl-wave:focus-visible, .hb-pl-mute:focus-visible, .hb-pl-chips button:focus-visible { outline: 2px solid var(--air-white); outline-offset: 2px; }
+
+.hb-said { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.hb-said blockquote { margin: 0; padding: 0 0 0 1.2rem; border-left: 4px solid var(--air-teal); line-height: 1.4; }
+.hb-said blockquote p { margin: 0; }
+.hb-said blockquote p::before { content: "\201C"; }
+.hb-said blockquote p::after { content: "\201D"; }
+.hb-said-by { margin: 0.6rem 0 0 1.2rem; font-size: var(--air-size-small); line-height: 1.4; }
+.hb-said-by .hb-rest { display: block; }
+
+/* ---- Version 3 of the person page (speaker.ts, her scope note of November 20, 2026). The article is also a
+   "hub", so the header, the sections and the cards are styled above. */
+/* The pale tint of goldenrod that is behind the second category is also the background of a card (item 4 of her
+   later list). */
+.speaker { --sp-pale: color-mix(in srgb, var(--air-goldenrod) 15%, var(--air-white)); }
+/* "Spoken at": each organization's logo with its name under it, the names on one line across a row. An
+   organization with no logo is a card with its name in it, in type a little larger than the names under the logos
+   (her later list of November 23, 2026, item 1; before that its name stood alone in large type). */
+.sp-orgs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 2.75rem; }
+.sp-orgs li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.45rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--air-charcoal); line-height: 1.3; }
+/* A logo that links to its organization's site keeps the look of one that does not (migration 0038). */
+.sp-orgs .sp-org-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.45rem; color: inherit; text-decoration: none; }
+.sp-orgs .sp-org-link:hover .sp-org-name, .sp-orgs .sp-org-link:focus-visible .sp-org-name { text-decoration: underline; }
+.sp-orgs .sp-org-plain { box-sizing: border-box; justify-content: center; min-width: 8rem; max-width: 15rem; min-height: 4.5rem; padding: 0.6rem 1.1rem; border: 1px solid color-mix(in srgb, var(--air-charcoal) 30%, var(--air-white)); border-radius: 10px; background: var(--air-white); }
+.sp-orgs .sp-org-plain .sp-org-name { font-size: 1rem; font-weight: var(--air-weight-bold); line-height: 1.25; }
+/* A category stands out: a larger heading and a light tint of a brand color behind it, so it is plain where one
+   ends and the next begins. The tint follows the category's place on the Topics list: teal behind the first
+   (AI), goldenrod behind the second (Engineering leadership), and so on in turn (her review of November 21,
+   2026). Each tint is mixed here from the site's own colors, so no color is written in this file. */
+.sp-category { padding: 1.4rem 1.5rem 1.9rem; border-radius: 14px; background: color-mix(in srgb, var(--air-teal) 15%, var(--air-white)); }
+.sp-category.sp-tint-b { background: color-mix(in srgb, var(--air-goldenrod) 15%, var(--air-white)); }
+.sp-category + .sp-category { margin-top: 1.5rem; }
+.people .hb-section .sp-category > h3 { margin: 0 0 1.2rem; font-size: calc(1rem + 1.3 * var(--air-step)); font-weight: var(--air-weight-bold); line-height: 1.15; color: var(--air-black); }
+/* One topic block across on a phone, two on a tablet, three on a laptop. A block's four parts (the topic, its
+   line, the best clip, "See all N") share their rows with the blocks beside it, so the pictures and titles of
+   one row line up whatever the length of each line. */
+.sp-topics { display: grid; gap: 2.2rem 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.sp-topic { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
+.people .hb-section .sp-topic h4, .people .hb-section .sp-sig h3 { margin: 0 0 0.3rem; font-size: var(--air-size-large); line-height: 1.25; }
+.sp-pitch { margin: 0 0 0.8rem; line-height: 1.4; }
+.sp-best { display: block; margin: 0; padding: 0; list-style: none; overflow: visible; }
+/* A card fills its place in a row, so three across is three across at any width. */
+.speaker .sp-best > li, .speaker .sp-grid > li { width: auto; min-width: 0; }
+/* Under a topic's best clip: the small pictures in a row, each opening the ribbon at its item, and under them
+   "See all N on this topic", which opens the list of the items. */
+.sp-more { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.sp-more:not(:empty) { margin-top: 0.7rem; }
+.tl-open.sp-minis-open { display: inline-flex; width: auto; }
+.tl-open.sp-minis-open:focus-visible { border-radius: 4px; }
+.sp-minis { display: inline-flex; gap: 0.3rem; }
+.sp-minis .tl-mini { width: 3rem; height: 1.7rem; border-color: var(--air-charcoal); }
+.sp-minis .tl-mini:hover { border-color: var(--air-teal); }
+.sp-all { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--air-teal); text-underline-offset: 0.15em; }
+.sp-all:focus-visible { outline: 3px solid var(--air-black); outline-offset: 3px; border-radius: 4px; }
+/* In the list, an item's button opens the ribbon at that item. */
+.tl-go { margin: 0.6rem 0 0; padding: 0.3rem 1rem; border: 1px solid var(--air-black); border-radius: 999px; background: var(--air-black); color: var(--air-white); font: inherit; font-size: var(--air-size-small); font-weight: 600; line-height: 1.3; cursor: pointer; }
+.tl-go:focus-visible { outline: 3px solid var(--air-teal); outline-offset: 2px; }
+/* A signature talk with no item: a teal tile the size of a card's picture, with the talk's title in type. */
+.sp-tile { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 1rem 1.2rem; box-sizing: border-box; border-radius: 14px; background: var(--air-teal); color: var(--air-white); text-align: center; font-size: var(--air-size-large); font-weight: var(--air-weight-bold); line-height: 1.2; overflow: hidden; }
+.sp-tile span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+/* A card with no picture of its own shows its organization's logo, whole, on white. */
+.tl-picture:has(.tl-logo), .k-article .tl-picture:has(.tl-logo), .k-episode .tl-picture:has(.tl-logo) { background: var(--air-white); }
+.tl-lead.tl-logo { box-sizing: border-box; padding: 8% 12%; object-fit: contain; }
+.hb-pod-art:has(.hb-pod-logo) { background: var(--air-white); }
+.hb-pod-art img.hb-pod-logo { box-sizing: border-box; padding: 10%; object-fit: contain; }
+/* "Other talks and content": laid out like the topics, a heading for each kind and the cards three across, on a
+   neutral band. */
+.sp-kinds { padding: 1.4rem 1.5rem 1.9rem; border-radius: 14px; background: color-mix(in srgb, var(--air-charcoal) 7%, var(--air-white)); }
+.sp-kind + .sp-kind { margin-top: 2rem; }
+/* A look she asked to see before anything changes (her note of December 4, 2026, 2:18 pm): each section of
+   version 3 is a block as wide as the window, white and the pale gray of "Other talks and content" in turn. The
+   body keeps its margins. Each block's background is carried to both edges of the window by a border image, which
+   is paint only, so nothing is cut off and the page gets no wider. No category has a tint and the last section has
+   no panel: the block is the background. A card that had no background of its own is white, so it reads as a card
+   on the gray. Only a page with the class sp-bands has any of this. */
+.speaker.sp-bands { --sp-band: color-mix(in srgb, var(--air-charcoal) 7%, var(--air-white)); }
+.speaker.sp-bands .person-body { padding-top: 0; padding-bottom: 0; }
+.speaker.sp-bands .person-body > * { margin: 0; padding: clamp(2rem, 4vw, 3.25rem) 0; background: var(--air-white); border-image: conic-gradient(var(--air-white) 0 0) fill 0 / 0 / 0 100vmax; }
+.speaker.sp-bands .person-body > :nth-child(even) { background: var(--sp-band); border-image: conic-gradient(var(--sp-band) 0 0) fill 0 / 0 / 0 100vmax; }
+.speaker.sp-bands .sp-category, .speaker.sp-bands .sp-kinds { padding: 0; border-radius: 0; background: none; }
+.speaker.sp-bands .sp-category + .sp-category { margin-top: 2.5rem; }
+.speaker.sp-bands .sp-rec { background: var(--air-white); }
+.people .hb-section .sp-kind > h3 { margin: 0 0 1rem; font-size: calc(1rem + 1.3 * var(--air-step)); font-weight: var(--air-weight-bold); line-height: 1.15; color: var(--air-black); }
+.sp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 1.5rem; overflow: visible; margin: 0; padding: 0; list-style: none; align-items: start; }
+@media (min-width: 600px) {
+  .sp-topics, .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .sp-topics, .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Version 3: a podcast card lies flat and is one card wide: the cover on the left, the show, the date and the
+   title on the right, and the player under them. */
+.speaker .hb-pod { box-sizing: border-box; width: auto; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr auto; align-content: start; column-gap: 0.9rem; row-gap: 0.4rem; padding: 0.9rem; }
+.speaker .hb-pod-art { grid-column: 1; grid-row: 1 / span 4; align-self: start; border-radius: 10px; overflow: hidden; }
+.speaker .hb-pod-body { display: contents; }
+.speaker .hb-pod-body > * { grid-column: 2; }
+/* The player is the card's last row, at the foot of the card however tall the card is. */
+.speaker .hb-pod .hb-player { grid-column: 1 / -1; grid-row: 6; align-self: end; margin-top: 0.2rem; padding-top: 0; }
+/* Every podcast card is one height and one width, so a row lines up (her later list, item 2). Under "Podcasts"
+   every row is as tall as the tallest card and each card fills its row. Nothing in a card is cut to do it. A
+   podcast card that is a topic's best clip keeps its own height, at the top of its row (her note of November 24,
+   2026: stretched to the height of a video card beside it, it was mostly empty). */
+.speaker .hb-pod:not(:has(.hb-player)) { grid-template-rows: repeat(4, auto); }
+.speaker .sp-pods { grid-auto-rows: 1fr; align-items: stretch; }
+/* The podcast card is the pale tint with black words, not charcoal with white (item 4). A thin line of a deeper
+   tint is around it, because the band behind the second category is the same pale tint. The player's button is
+   black, its wave gray, and what has played teal. */
+.speaker .hb-pod { border: 1px solid color-mix(in srgb, var(--air-goldenrod) 40%, var(--air-white)); background: var(--sp-pale); color: var(--air-black); }
+.people .speaker .hb-section .hb-pod-title, .speaker .person-body .hb-pod-title a { color: var(--air-black); }
+.speaker .hb-pod-quote { border-left-color: var(--air-teal); }
+.speaker .hb-pl-play { background: var(--air-black); color: var(--air-white); }
+.speaker .hb-pl-wave i { background: rgba(0, 0, 0, 0.22); }
+.speaker .hb-pl-wave i.on { background: var(--air-teal); }
+.speaker .hb-pl-chips button { border-color: rgba(0, 0, 0, 0.4); }
+.speaker .hb-pl-chips button:hover { background: rgba(0, 0, 0, 0.08); }
+.speaker .hb-pl-play:focus-visible, .speaker .hb-pl-wave:focus-visible, .speaker .hb-pl-mute:focus-visible, .speaker .hb-pl-chips button:focus-visible { outline-color: var(--air-black); }
+
+/* Version 3: the speaking status and the header's buttons. They sit on the header's teal band, so none is teal or
+   dark words on the band itself. They are badges of one size and style: teal words on white for "Open to speaking
+   invitations", "Contact on LinkedIn" and "Speaker kit", and white words in a white outline for "Not taking
+   invitations right now". Under the name on a phone. On a wider screen they stand right after the name and title,
+   not at the far edge of the band (her review of November 21, 2026). */
+.speaker .sp-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.speaker .sp-status { display: inline-block; margin: 0; padding: 0.35rem 0.95rem; border: 1px solid var(--air-white); border-radius: 999px; font-size: 0.875rem; font-weight: 600; line-height: 1.3; text-align: center; }
+.speaker .sp-badge { display: inline-block; margin: 0; padding: 0.35rem 0.95rem; border: 1px solid var(--air-white); border-radius: 999px; font-size: 0.875rem; font-weight: 600; line-height: 1.3; text-align: center; background: var(--air-white); color: var(--air-teal); text-decoration: none; }
+.speaker .sp-status.sp-open { background: var(--air-white); color: var(--air-teal); }
+.speaker .sp-status.sp-closed { color: var(--air-white); }
+.speaker .sp-badge:hover, .speaker .sp-badge:focus-visible { text-decoration: underline; }
+.speaker .sp-badge:focus-visible { outline: 3px solid var(--air-white); outline-offset: 2px; }
+@media (min-width: 768px) {
+  .speaker .person-header { grid-template-columns: var(--hb-photo) fit-content(60%) auto; justify-content: start; }
+  .speaker .sp-actions { grid-column: auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin-left: clamp(0.5rem, 2vw, 2rem); }
+}
+
+/* Version 3: About on the left and the speaker details on the right, on a screen wide enough for both, so the
+   first video is in view sooner. Each detail is one row, its name on the left and its values as tags, each tag
+   on one line (her review of November 21, 2026). */
+.speaker .sp-top + section { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.speaker .sp-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; max-width: none; }
+.speaker .sp-details > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 0.75rem; align-items: baseline; }
+.speaker .sp-details dd { margin: 0; }
+.speaker .sp-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.4rem; }
+.speaker .sp-tags li { padding: 0.1rem 0.7rem; border: 1px solid color-mix(in srgb, var(--air-charcoal) 35%, var(--air-white)); border-radius: 999px; background: var(--air-white); font-size: 0.875rem; line-height: 1.4; white-space: nowrap; }
+@media (min-width: 900px) {
+  .speaker .sp-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .speaker .sp-top > section + section { margin-top: 0; }
+}
+
+/* Version 3: the label on a block that is a draft for review. Only a share link and the administrator's preview show it. */
+.speaker .sp-draft { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border: 1px dashed currentColor; border-radius: 0.3rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: middle; }
+.speaker li > .sp-draft { display: block; width: fit-content; margin: 0 0 0.3rem; }
+/* In the header's column of badges a label keeps its own small size and is not stretched to a badge's width. */
+.speaker .sp-actions > .sp-draft { align-self: flex-start; width: fit-content; margin-left: 0; }
+
+/* Version 3: an organization's logo in "Spoken at". */
+.speaker .sp-orgs .sp-logo { display: block; max-height: 4.5rem; width: auto; max-width: 15rem; object-fit: contain; }
+
+/* Version 3: "What is your event about?" Each choice is the label of a hidden choice, as the filter chips are, so it
+   works with a keyboard and without a script. A person has at most eight topics. */
+.speaker .sp-ask { margin: 0 0 0.5rem; font-weight: var(--air-weight-bold); }
+.speaker .sp-other { display: none; margin: 0 0 1.25rem; }
+.speaker .sp-pick-other:checked ~ .sp-other { display: block; }
+.speaker .sp-other-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.speaker .sp-other-form input[type="text"]:not(.tl-sr) { flex: 1 1 18rem; min-width: 0; padding: 0.5rem 0.7rem; border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 0.3rem; font: inherit; }
+.speaker .sp-other-note { margin: 0.5rem 0 0; font-size: var(--air-size-small); }
+.sp-pick-0:checked ~ .sp-chips label[for="sp-pick-0"],
+.sp-pick-1:checked ~ .sp-chips label[for="sp-pick-1"],
+.sp-pick-2:checked ~ .sp-chips label[for="sp-pick-2"],
+.sp-pick-3:checked ~ .sp-chips label[for="sp-pick-3"],
+.sp-pick-4:checked ~ .sp-chips label[for="sp-pick-4"],
+.sp-pick-5:checked ~ .sp-chips label[for="sp-pick-5"],
+.sp-pick-6:checked ~ .sp-chips label[for="sp-pick-6"],
+.sp-pick-7:checked ~ .sp-chips label[for="sp-pick-7"],
+.sp-pick-8:checked ~ .sp-chips label[for="sp-pick-8"],
+.sp-pick-other:checked ~ .sp-chips label[for="sp-pick-other"] { background: var(--air-teal); border-color: var(--air-teal); color: var(--air-white); }
+.sp-pick-0:focus-visible ~ .sp-chips label[for="sp-pick-0"],
+.sp-pick-1:focus-visible ~ .sp-chips label[for="sp-pick-1"],
+.sp-pick-2:focus-visible ~ .sp-chips label[for="sp-pick-2"],
+.sp-pick-3:focus-visible ~ .sp-chips label[for="sp-pick-3"],
+.sp-pick-4:focus-visible ~ .sp-chips label[for="sp-pick-4"],
+.sp-pick-5:focus-visible ~ .sp-chips label[for="sp-pick-5"],
+.sp-pick-6:focus-visible ~ .sp-chips label[for="sp-pick-6"],
+.sp-pick-7:focus-visible ~ .sp-chips label[for="sp-pick-7"],
+.sp-pick-8:focus-visible ~ .sp-chips label[for="sp-pick-8"],
+.sp-pick-other:focus-visible ~ .sp-chips label[for="sp-pick-other"] { outline: 3px solid var(--air-black); outline-offset: 3px; }
+.sp-pick-1:checked ~ .sp-groups .sp-topic:not([data-t="1"]),
+.sp-pick-1:checked ~ .sp-groups h3,
+.sp-pick-2:checked ~ .sp-groups .sp-topic:not([data-t="2"]),
+.sp-pick-2:checked ~ .sp-groups h3,
+.sp-pick-3:checked ~ .sp-groups .sp-topic:not([data-t="3"]),
+.sp-pick-3:checked ~ .sp-groups h3,
+.sp-pick-4:checked ~ .sp-groups .sp-topic:not([data-t="4"]),
+.sp-pick-4:checked ~ .sp-groups h3,
+.sp-pick-5:checked ~ .sp-groups .sp-topic:not([data-t="5"]),
+.sp-pick-5:checked ~ .sp-groups h3,
+.sp-pick-6:checked ~ .sp-groups .sp-topic:not([data-t="6"]),
+.sp-pick-6:checked ~ .sp-groups h3,
+.sp-pick-7:checked ~ .sp-groups .sp-topic:not([data-t="7"]),
+.sp-pick-7:checked ~ .sp-groups h3,
+.sp-pick-8:checked ~ .sp-groups .sp-topic:not([data-t="8"]),
+.sp-pick-8:checked ~ .sp-groups h3 { display: none; }
+/* A category that does not hold the chosen topic goes with its tint, so no empty band is left. */
+.sp-pick-1:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="1"])),
+.sp-pick-2:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="2"])),
+.sp-pick-3:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="3"])),
+.sp-pick-4:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="4"])),
+.sp-pick-5:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="5"])),
+.sp-pick-6:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="6"])),
+.sp-pick-7:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="7"])),
+.sp-pick-8:checked ~ .sp-groups .sp-category:not(:has(.sp-topic[data-t="8"])) { display: none; }
+
+/* The page of one recording: a talk, a panel or a clip. The teal band and the margins are a person page's. The
+   order is the video, "Watch on YouTube", the "About the event" box, the pull quotes, then the transcript. On a
+   wide screen the first four are the left column and the transcript alone is the right one. Nothing is pinned
+   while the page scrolls (her note of December 2, 2026). */
+.talk-header .talk-kind { margin: 0 0 0.35rem; font-size: var(--air-size-small); font-weight: var(--air-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--air-white); }
+.talk-header h1 { margin: 0 0 0.6rem; max-width: 60rem; }
+.talk-facts, .talk-people { margin: 0 0 0.4rem; font-size: var(--air-size-large); line-height: 1.3; }
+.talk-header a { color: var(--air-white); text-underline-offset: 0.15em; }
+/* The header of a talk page (her notes of December 2, 2026, 11:53 am and 12:15 pm): the title on the left and
+   the "Speakers" list on the right, in the columns of the page under them. Narrower than 64rem, the list is under
+   the title. Each speaker has a small round photo or initials, the name, and the title and company under it. The
+   moderator has a tag. Under the page's video, the quotes are in one group for each person, and the questions the
+   recording answers come after them, each question a heading with its answer under it. */
+.talk-header-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem clamp(1.5rem, 3vw, 3rem); align-items: start; }
+@media (min-width: 64rem) {
+  .talk-header-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+.talk-head { min-width: 0; }
+.people .talk-speakers h2 { margin: 0 0 0.9rem; font-size: var(--air-size-small); font-weight: var(--air-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--air-white); }
+.talk-speakers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.talk-speakers li { display: flex; align-items: center; gap: 0.9rem; }
+.talk-speakers .avatar { width: 3.75rem; height: 3.75rem; }
+.talk-speakers .avatar.initials { font-size: 1.3rem; }
+.talk-speaker-name { margin: 0; font-size: 1.2rem; font-weight: var(--air-weight-bold); line-height: 1.25; }
+.talk-speaker-role { margin: 0.15rem 0 0; font-size: var(--air-size-small); line-height: 1.35; }
+.talk-moderator { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.55rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.72rem; font-weight: var(--air-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 0.12em; }
+.talk-quotes-of { margin: 0 0 1.9rem; }
+.talk-quotes-of:last-child { margin-bottom: 0; }
+.talk-quotes footer .talk-time { margin-left: 0; }
+.talk-speaker { font-weight: var(--air-weight-bold); }
+.talk-faq { min-width: 0; margin: 0; }
+/* The accordions of a talk page, as on her podcast episode pages (her note of December 2, 2026, 6:01 pm). Each
+   question shows, and its answer opens on a click. The transcript is closed until "Show the transcript" is
+   pressed, and the row reads "Hide the transcript" while it is open. Each is a "details": the closed text is in
+   the page's HTML and only out of sight, and no script opens it. The row that opens one has a line above it and a
+   small arrow at its right, which turns when it is open. */
+.talk-faq-item, .talk-fold { border-top: 1px solid rgba(0, 0, 0, 0.2); }
+.talk-faq-item:last-child, .talk-fold { border-bottom: 1px solid rgba(0, 0, 0, 0.2); }
+.talk-faq-item > summary, .talk-fold > summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.95rem 0.2rem; cursor: pointer; list-style: none; }
+.talk-faq-item > summary::-webkit-details-marker, .talk-fold > summary::-webkit-details-marker { display: none; }
+.talk-faq-item > summary::after, .talk-fold > summary::after { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin: 0.3rem 0.35rem 0 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.talk-faq-item[open] > summary::after, .talk-fold[open] > summary::after { margin-top: 0.6rem; transform: rotate(-135deg); }
+.talk-faq-item > summary:hover h3, .talk-fold > summary:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.talk-faq-item h3 { margin: 0; font-size: 1.15rem; font-weight: var(--air-weight-bold); line-height: 1.35; }
+.talk-faq-item p { margin: 0; padding: 0 2rem 1.1rem 0.2rem; line-height: 1.55; }
+.talk-fold > summary { font-size: 1.15rem; font-weight: var(--air-weight-bold); line-height: 1.35; }
+.talk-fold[open] > summary { margin-bottom: 0.6rem; }
+.talk-fold:not([open]) .talk-fold-open, .talk-fold[open] .talk-fold-closed { display: none; }
+/* The body of a talk page (her note of December 2, 2026, 6:15 pm). The top row: the video with its link, then
+   "About the event" and the quotes. From 64rem they are two columns, the video on the left, as wide as the title's
+   column above it. Under the top row, across the page, the transcript and then the questions. Narrower than 64rem
+   everything is one column in that order: the video, the box, the quotes, the transcript, the questions. An
+   opened transcript and an opened answer keep lines short enough to read. */
+.talk-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.8rem, 3vw, 3rem); align-items: start; }
+.talk-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(1.5rem, 3vw, 3rem); align-items: start; min-width: 0; }
+.talk-aside, .talk-text { min-width: 0; }
+/* By itself the video is as wide as the page allows and no taller than the screen. */
+.talk-watch { width: 100%; max-width: min(100%, 80rem, calc((100vh - 6rem) * 16 / 9)); }
+.talk-watch .player { border-radius: 12px; overflow: hidden; background: var(--air-charcoal); }
+.talk-link { margin: 0.7rem 0 0; font-size: var(--air-size-small); }
+.talk-fold > p, .talk-faq-item > p { max-width: 52rem; }
+/* The rows of the body are spaced by the grid alone, so the space above the questions equals the space above the transcript. */
+.people .talk-body > section + section { margin-top: 0; }
+@media (min-width: 64rem) {
+  .talk-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .talk-two .talk-watch, .talk-two .talk-event, .talk-two .talk-quotes { max-width: none; }
+  .talk-two .talk-aside > :first-child { margin-top: 0; }
+}
+/* "About the event", under the video: the event's city and page, its audience, and the site's sentence. */
+.talk-event { box-sizing: border-box; max-width: 46rem; margin: 1.6rem 0 0; padding: 1.1rem 1.3rem 1.2rem; border: 1px solid rgba(0, 0, 0, 0.14); border-left: 0.25rem solid var(--air-teal); border-radius: 12px; background: var(--air-off-white); }
+.people .talk-body .talk-event h2 { margin: 0 0 0.6rem; }
+.talk-event p { margin: 0 0 0.55rem; line-height: 1.5; }
+.talk-event p:last-child { margin-bottom: 0; }
+.talk-event strong { font-weight: var(--air-weight-bold); }
+.talk-text p { margin: 0 0 1.1rem; line-height: 1.6; }
+.talk-time { display: inline-block; min-width: 3.2rem; margin-right: 0.4rem; font-size: var(--air-size-small); font-variant-numeric: tabular-nums; color: var(--air-charcoal); }
+.talk-text .talk-note { margin-top: 2rem; font-size: var(--air-size-small); color: var(--air-charcoal); }
+.people .talk-body h2 { margin: 0 0 1rem; font-size: var(--air-size-small); font-weight: var(--air-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--air-charcoal); }
+/* Pull quotes: each a person's own words from the transcript, in quotation marks, with their name and the moment
+   they said them. They follow the box, under the video. */
+.talk-quotes { max-width: 46rem; margin: 2rem 0 0; }
+.talk-quotes blockquote { margin: 0 0 1.25rem; padding: 0 0 0 1rem; border-left: 0.25rem solid var(--air-teal); }
+.talk-quotes blockquote p { margin: 0 0 0.35rem; font-size: 1.15rem; line-height: 1.45; }
+.talk-quotes footer { font-size: var(--air-size-small); }
+.talk-quotes footer .talk-time { margin-left: 0.4rem; min-width: 0; }
+
+.talk-body a:not(.button) { color: var(--air-teal); text-underline-offset: 0.15em; }
+.talk-body a.talk-time { color: var(--air-charcoal); text-decoration: none; }
+.talk-body a.talk-time:hover { text-decoration: underline; }
+
+/* "Invite to speak": the form an event organizer fills in. It is in the page from the start and shows when the
+   header's badge is followed, so it needs no script. */
+.speaker .sp-invite { display: none; max-width: 44rem; margin: 0 auto; padding: 1.5rem var(--air-gutter) 2rem; }
+.speaker .sp-invite:target, .speaker .sp-invite.sp-invite-preview { display: block; }
+.speaker .sp-invite h2 { margin: 0 0 0.6rem; }
+.speaker .sp-invite fieldset { margin: 1.2rem 0 0; padding: 0.9rem 1rem 0.4rem; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 0.5rem; }
+.speaker .sp-invite legend { padding: 0 0.4rem; font-weight: 600; }
+.speaker .sp-invite .sp-f { margin: 0 0 0.9rem; }
+.speaker .sp-invite .sp-f > label { display: block; margin: 0 0 0.25rem; font-weight: 600; }
+.speaker .sp-invite .sp-check > label { font-weight: 400; }
+.speaker .sp-invite .sp-opt { font-weight: 400; color: rgba(0, 0, 0, 0.6); }
+.speaker .sp-invite input[type="text"]:not(.tl-sr), .speaker .sp-invite input[type="url"], .speaker .sp-invite input[type="email"], .speaker .sp-invite input[type="date"], .speaker .sp-invite select { display: block; width: 100%; box-sizing: border-box; padding: 0.5rem 0.7rem; border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 0.3rem; font: inherit; background: var(--air-white); }
+.speaker .sp-invite .sp-hint { display: block; margin-top: 0.2rem; font-size: 0.875rem; color: rgba(0, 0, 0, 0.6); }
+.speaker .sp-invite .sp-three { margin: 0 0 0.9rem; padding: 0; border: 0; }
+.speaker .sp-invite .sp-three legend { padding: 0; margin: 0 0 0.25rem; }
+.speaker .sp-invite .sp-three label { display: inline-block; margin-right: 1.2rem; }
+.speaker .sp-invite .sp-invite-send { margin: 1.2rem 0 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; }
+.speaker .sp-invite .sp-invite-small { font-size: 0.875rem; color: rgba(0, 0, 0, 0.7); }
+.speaker .sp-invite .sp-invite-note { padding: 0.6rem 0.8rem; border-left: 4px solid var(--air-teal); background: rgba(4, 120, 133, 0.08); }
+.speaker .sp-invite button[disabled] { opacity: 0.5; cursor: not-allowed; }
+/* The venue and the city are for an event held in person or both ways, and the moderator's name for a panel (her
+   item 10 of November 24, 2026). The stylesheet shows and hides them from the choices made, with no script. A
+   browser that cannot tell shows them always. */
+.speaker .sp-invite form:has(input[name="attendance"][value="virtual"]:checked) .sp-where { display: none; }
+.speaker .sp-invite .sp-mod { display: none; }
+.speaker .sp-invite form:has(#iv-format option[value="panel"]:checked) .sp-mod { display: block; }
+@supports not selector(:has(*)) { .speaker .sp-invite .sp-mod { display: block; } }
+
+/* The sign of an item's kind, in front of its line on a card (her note of December 3, 2026; on every person page
+   since 6:00 pm that day, decision 54). It is drawn in the page's teal at the height of the text beside it. */
+.ty { display: inline-block; width: 1.2em; height: 1.2em; margin-right: 0.32em; vertical-align: -0.24em; color: var(--air-teal); }
+.ty svg { display: block; width: 100%; height: 100%; }
+/* "Recognition" as compact cards (her notes of December 3, 2026): no picture. Each line is a small card with the
+   sign of its kind, a document for a patent and a ribbon for an award, then the title, and under it the second
+   part as typed and the year. Three across on a laptop, two on a tablet and one on a phone. */
+.sp-recs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem 1.5rem; align-items: stretch; }
+@media (min-width: 600px) {
+  .sp-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .sp-recs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.sp-rec { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8rem; align-items: start; padding: 0.85rem 1rem; border: 1px solid color-mix(in srgb, var(--air-charcoal) 22%, var(--air-white)); border-radius: 14px; background: var(--air-white); }
+.sp-rec .ty { width: 1.7rem; height: 1.7rem; margin: 0.05rem 0 0; vertical-align: 0; }
+.sp-rec-text { min-width: 0; }
+.sp-rec-title { display: block; font-size: 0.98rem; font-weight: var(--air-weight-bold); line-height: 1.3; }
+.sp-rec-rest { display: block; margin-top: 0.25rem; font-size: 0.82rem; line-height: 1.35; color: var(--air-charcoal); }

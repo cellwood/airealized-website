@@ -52,6 +52,8 @@
   --air-black: #000000;      /* buttons, and text on white */
   --air-white: #ffffff;
   --air-off-white: #fafafa;  /* the lightest sections, and the text in the header */
+  --air-goldenrod: #f6a31e;  /* the second accent, used only as a pale tint behind a block (a category on a person
+                                page). Not for text or for anything text sits on at full strength. */
 
   /* Type: one family, two weights. */
   --air-font: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

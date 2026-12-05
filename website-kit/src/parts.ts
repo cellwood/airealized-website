@@ -8,6 +8,8 @@ export type Appearance = {
   title: string;
   published_on: string | null;
   event_type?: string | null; // summit, salon, roundtable or workshop
+  month_only?: boolean | null; // only the month of the date is known (migration 0030)
+  audience?: { low?: number | null; high?: number | null } | null; // an event's audience range (migration 0030)
   label?: string | null; // what the source is called: "AI Realized Summit", "AI Realized Podcast"
   topics?: string[] | null; // the topics of this person's appearance
   own?: boolean; // whether the item stands for the event, episode or article itself
@@ -24,7 +26,15 @@ export type Item = {
   links: Array<{ url: string; source: string | null }>;
   short_title?: string | null; // the title a card shows, when one is set
   topics?: string[] | null;
-  image?: { width: number; height: number } | null; // the size of the Platform's own copy of the item's picture
+  // The size of the Platform's own copy of the item's picture. With "still" it is this person's own still of the
+  // recording (migration 0040), fetched at /v1/stills/{still} in place of the item's picture.
+  image?: { width: number; height: number; still?: string } | null;
+  pull_quote?: string | null; // the person's own words from a podcast episode, one line (migration 0023)
+  start?: number | null; // the second of a recording at which this person starts speaking (migration 0030)
+  month_only?: boolean | null; // only the month of the item's date is known (migration 0030)
+  outside?: { organization?: string | null } | null; // the organization an outside item is from (migration 0024)
+  transcript?: { slug?: string | null } | null; // where the recording's published transcript is (migration 0029)
+  page?: { slug?: string | null } | null; // where the recording's own page is, with or without a transcript (migration 0044)
   appearance?: Appearance | null;
 };
 
@@ -53,6 +63,37 @@ export const KIND: Record<string, string> = {
   talk: 'Talk', panel: 'Panel', podcast_episode: 'Podcast episode', article: 'Article', video: 'Video', clip: 'Clip', quote: 'Quote',
   event: 'Event',
 };
+// A small sign for each kind of item, so the kinds are told apart at a glance (her note of December 3, 2026, from a
+// professional's review of his page; approved for every person page that day at 6:00 pm, spec decision 54). Each
+// is drawn here in one stroke weight, in the color of the text around it, and loads nothing. A kind with no sign of
+// its own has none.
+const sign = (paths: string): string =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
+export const TYPE_SIGN: Record<string, string> = {
+  // A speaker behind a lectern.
+  talk: sign('<circle cx="12" cy="5.5" r="2.6"/><path d="M5 11.5h14l-1.7 9.5H6.7z"/><path d="M9.5 15.5h5"/>'),
+  // Three people behind a table.
+  panel: sign('<circle cx="5.5" cy="7.5" r="2.1"/><circle cx="12" cy="6.5" r="2.1"/><circle cx="18.5" cy="7.5" r="2.1"/><path d="M2.5 13.5h19v6.5h-19z"/>'),
+  // Headphones.
+  podcast_episode: sign('<path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3" y="14" width="4.4" height="6.5" rx="1.6"/><rect x="16.6" y="14" width="4.4" height="6.5" rx="1.6"/>'),
+  // A page with its corner folded and two lines of text.
+  article: sign('<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12.5h7M9 16.5h7"/>'),
+  // A screen with a play mark.
+  video: sign('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z"/>'),
+  // A strip of film.
+  clip: sign('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/>'),
+  // A page of a calendar.
+  event: sign('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  // A medal on its ribbon.
+  award: sign('<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7 21l5-2.6 5 2.6-1.6-7.6"/>'),
+  // A document with a seal: a patent, as a line of "Recognition" (her note of December 3, 2026, 6:00 pm).
+  patent: sign('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 7.5h7M8.5 11h7"/><circle cx="14.6" cy="16.2" r="2"/>'),
+};
+// The sign of a kind, in front of an item's line. Where the line does not say the kind in words, "said" gives the
+// words to a screen reader.
+export const typeSign = (kind: string, said: string | null = null): string =>
+  TYPE_SIGN[kind] ? `<span class="ty ty-${kind.replace(/[^a-z]/g, '-')}">${TYPE_SIGN[kind]}${said ? `<span class="tl-sr">${esc(said)}: </span>` : ''}</span>` : '';
+
 // "partner_article" is something AI Realized published that is attached to an appearance: a readout, an article.
 export const SOURCE: Record<string, string> = { redcircle: 'AI Realized Podcast', youtube: 'YouTube', substack: 'AI Realized Now', partner_work: 'AI Realized', partner_article: 'AI Realized' };
 
@@ -71,7 +112,15 @@ export function sourceName(link: { url: string; source: string | null }): string
   return new URL(link.url).hostname.replace(/^www\./, '');
 }
 
+// A date as the kit carries it: a day (2026-05-04), or a month alone (2026-05) when only the month is known.
+export const dayOrMonth = (day: string | null | undefined, monthOnly: unknown): string | null =>
+  !day ? null : monthOnly === true && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day.slice(0, 7) : day;
+
 export function longDate(day: string): string {
+  if (/^\d{4}-\d{2}$/.test(day)) {
+    const m = new Date(`${day}-01T00:00:00Z`);
+    return Number.isNaN(m.getTime()) ? day : new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(m);
+  }
   const d = new Date(`${day}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? day : new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(d);
 }
@@ -90,8 +139,19 @@ export const isAudio = (url: string): boolean => /\.(mp3|m4a)$/i.test(new URL(ur
 // The picture in front of a video is one of three things. Left out: YouTube's own picture of the video, loaded
 // from YouTube (the list layout). An address: the Platform's own copy of the picture (the timeline layout).
 // null: no picture at all, so nothing is loaded from the source site.
-export function player(url: string, title: string, picture?: string | null): string {
+// The second a recording opens at for this person, when it is not its start.
+export const startOf = (item: { start?: number | null }): number | null =>
+  typeof item.start === 'number' && Number.isInteger(item.start) && item.start > 0 && item.start < 86400 ? item.start : null;
+
+// The play button of a video, the same on a talk page, in a list and on a card: a white triangle on a dark
+// translucent circle in the middle of the picture, as video players show it (her note of December 2, 2026). Its
+// name is for screen readers and is not shown. What is clicked is the whole picture the button sits in.
+export const PLAY_BUTTON =
+  '<span class="play-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span class="tl-sr">Play the video</span></span>';
+
+export function player(url: string, title: string, picture?: string | null, start?: number | null): string {
   const id = youtubeVideo(url);
+  const at = startOf({ start });
   if (id) {
     // The video itself loads only when the visitor opens it, in YouTube's no-cookie player. YouTube's player
     // refuses to start ("Error 153") unless the frame's request says which site embeds it, so the frame states the
@@ -103,7 +163,11 @@ export function player(url: string, title: string, picture?: string | null): str
         : picture === null
           ? '<span class="thumb none"></span>'
           : `<img class="thumb" src="${esc(picture)}" alt="" loading="lazy">`;
-    return `<details class="player"><summary>${thumb}<span class="play">Play the video here</span></summary><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></details>`;
+    // Opening it starts the video: the frame's address asks the player to play at once, and the frame is allowed
+    // to. Where a browser lets no page start a video with its sound on, the visitor presses YouTube's own play
+    // button in the frame. The frame is not loaded while it is closed, so nothing plays before the click.
+    const ask = ['autoplay=1', at ? `start=${at}` : ''].filter((x) => x !== '').join('&');
+    return `<details class="player"><summary>${thumb}${PLAY_BUTTON}</summary><iframe src="https://www.youtube-nocookie.com/embed/${id}?${ask}" title="${esc(title)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></details>`;
   }
   if (isAudio(url)) {
     return `<audio class="player" controls preload="none" src="${esc(url)}" aria-label="${esc(`Listen to ${title}`)}"></audio>`;
@@ -113,7 +177,8 @@ export function player(url: string, title: string, picture?: string | null): str
 
 // The date of an item. The item that stands for an episode, an event or an article takes the work's own date
 // when it has none of its own: an episode's release date is kept on the episode, read from the podcast feed.
-export const dateOf = (item: Item): string | null => text(item.published_on) ?? (item.appearance?.own ? text(item.appearance.published_on) : null);
+export const dateOf = (item: Item): string | null =>
+  dayOrMonth(text(item.published_on), item.month_only) ?? (item.appearance?.own ? dayOrMonth(text(item.appearance.published_on), item.appearance.month_only) : null);
 
 // What an item can play in place: a video, audio, both or neither.
 export function mediaOf(item: Item): { video: boolean; audio: boolean } {
