@@ -48,6 +48,9 @@ jobs:
           SITE_BASE_URL: https://airealized.org
           PRIVACY_POLICY_URL: ${{ vars.PRIVACY_POLICY_URL }}
           OUT_DIR: _site
+          # Person pages are built in version 3 of the page (the speaker layout). Decided on December 8, 2026.
+          # Leave this line in: without it the kit builds its older default layout.
+          PEOPLE_LAYOUT: speaker
         run: node website-kit/src/build.ts
 
       - uses: actions/upload-pages-artifact@v3
