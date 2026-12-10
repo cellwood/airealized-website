@@ -34,7 +34,9 @@ export type SiteConfig = {
   stylesheetHref?: string; // defaults to the kit's own stylesheet beside the list page
   homeUrl?: string; // where the site's name in the header leads. Defaults to the site's own front page.
   footer?: { heading: string; text: string; links: Array<{ label: string; url: string }> }; // the site's invitation to join
-  list?: { heading: string; line?: string }; // the list page's heading and the line under it. Without it the heading is "People".
+  // The list page's heading, the line under it, and the word of the link to the list in every page's header.
+  // Without it the heading and the link are "People".
+  list?: { heading: string; line?: string; link?: string };
 };
 
 // How a person page lays out the work, and where it finds what the layout needs.
@@ -84,6 +86,7 @@ export const AI_REALIZED: Required<Pick<SiteConfig, 'siteName' | 'homeUrl' | 'fo
   homeUrl: 'https://www.airealizedsummit.com/',
   list: {
     heading: 'AI Realized Speakers',
+    link: 'Speakers',
     line: 'Executives who have shared what they learned leading enterprise AI at AI Realized events and on the podcast.',
   },
   footer: {
@@ -165,7 +168,7 @@ function shell(config: SiteConfig, title: string, description: string, canonical
 ${extraHead}</head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="site-header"><a class="site-name" href="${esc(home)}">${esc(config.siteName)}</a><nav aria-label="Site"><a href="${esc(listUrl(config))}">People</a></nav></header>
+<header class="site-header"><a class="site-name" href="${esc(home)}">${esc(config.siteName)}</a><nav aria-label="Site"><a href="${esc(listUrl(config))}">${esc(config.list?.link ?? 'People')}</a></nav></header>
 <main id="main" class="people">
 ${body}
 </main>
