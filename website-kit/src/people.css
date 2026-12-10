@@ -24,6 +24,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid currentColor; outlin
 .person-header { display: grid; grid-template-columns: 1fr; gap: 1.5rem; justify-items: start; }
 .people h1 { margin: 0; font-size: var(--air-size-h2); font-weight: var(--air-weight); line-height: var(--air-leading-heading); }
 .person-header .role-line { margin: 0.6rem 0 0; font-size: var(--air-size-large); line-height: 1.3; }
+.page-header .page-line { margin: 0.6rem 0 0; max-width: 46rem; font-size: var(--air-size-large); line-height: 1.3; }
 /* Every photo is shown at one size, as a circle. The picture fills the circle and is framed by the classes at
    the end of this file, which the Platform chooses so the face is in the middle. The photo file is not changed. */
 .avatar { display: block; width: 12.5rem; height: 12.5rem; border-radius: 50%; overflow: hidden; background: var(--air-off-white); flex: none; }

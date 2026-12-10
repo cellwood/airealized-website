@@ -488,6 +488,10 @@ function players() {
     const play = make('button', 'hb-pl-play', 'Play episode', PLAY);
     const wave = make('div', 'hb-pl-wave', 'Seek');
     wave.setAttribute('role', 'slider');
+    // A slider has to say where it stands, or a screen reader announces nothing: percent played, and the time in words.
+    wave.setAttribute('aria-valuemin', '0');
+    wave.setAttribute('aria-valuemax', '100');
+    wave.setAttribute('aria-valuenow', '0');
     wave.tabIndex = 0;
     const bars = waveHeights(audio.getAttribute('src') ?? '', 30).map((h) => {
       const bar = document.createElement('i');
@@ -499,11 +503,12 @@ function players() {
     const mute = make('button', 'hb-pl-mute', 'Turn the sound off', SOUND);
     const row = make('div', 'hb-pl-row');
     row.append(play, wave, time, mute);
-    const back = make('button', '', 'Back 15 seconds');
+    // The three buttons are named by the words they show, so a person who speaks to the page can say what is on it.
+    const back = make('button', '');
     back.textContent = 'Back 15s';
-    const forward = make('button', '', 'Forward 30 seconds');
+    const forward = make('button', '');
     forward.textContent = 'Forward 30s';
-    const speed = make('button', '', 'Speed');
+    const speed = make('button', '', 'Speed 1x');
     speed.textContent = '1x';
     const chips = make('div', 'hb-pl-chips');
     chips.append(back, forward, speed);
@@ -516,6 +521,8 @@ function players() {
       const done = length ? Math.floor((audio.currentTime / length) * bars.length) : 0;
       bars.forEach((bar, i) => bar.classList.toggle('on', i < done));
       time.textContent = length ? `${clock(audio.currentTime)} / ${clock(length)}` : clock(audio.currentTime);
+      wave.setAttribute('aria-valuenow', String(length ? Math.round((audio.currentTime / length) * 100) : 0));
+      wave.setAttribute('aria-valuetext', length ? `${clock(audio.currentTime)} of ${clock(length)}` : clock(audio.currentTime));
     };
     play.addEventListener('click', () => {
       if (!audio.paused) return audio.pause();
@@ -561,6 +568,7 @@ function players() {
       const next = SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length] ?? 1;
       audio.playbackRate = next;
       speed.textContent = `${next}x`;
+      speed.setAttribute('aria-label', `Speed ${next}x`);
     });
     paint();
   }

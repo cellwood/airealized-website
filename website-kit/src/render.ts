@@ -34,6 +34,7 @@ export type SiteConfig = {
   stylesheetHref?: string; // defaults to the kit's own stylesheet beside the list page
   homeUrl?: string; // where the site's name in the header leads. Defaults to the site's own front page.
   footer?: { heading: string; text: string; links: Array<{ label: string; url: string }> }; // the site's invitation to join
+  list?: { heading: string; line?: string }; // the list page's heading and the line under it. Without it the heading is "People".
 };
 
 // How a person page lays out the work, and where it finds what the layout needs.
@@ -76,9 +77,15 @@ export type PageOptions = {
 
 // What the AI Realized website shows in its header and footer, read from the live site on November 16, 2026.
 // The name leads to the current site until the new one is at airealized.org.
-export const AI_REALIZED: Required<Pick<SiteConfig, 'siteName' | 'homeUrl' | 'footer'>> = {
+// The list page's heading and line are her words of December 9, 2026: the menu of the current site links to the
+// list as "Speakers". The address stays /people/.
+export const AI_REALIZED: Required<Pick<SiteConfig, 'siteName' | 'homeUrl' | 'footer' | 'list'>> = {
   siteName: 'AI Realized',
   homeUrl: 'https://www.airealizedsummit.com/',
+  list: {
+    heading: 'AI Realized Speakers',
+    line: 'Executives who have shared what they learned leading enterprise AI at AI Realized events and on the podcast.',
+  },
   footer: {
     heading: 'Join AI Realized',
     text: 'Connect with enterprise leaders putting AI into practice.',
@@ -539,11 +546,16 @@ export function renderPeopleList(people: Array<{ person: Person; photoSrc: strin
       const role = [text(person.fields.title), text(person.fields.company)].filter((x): x is string => x !== null).join(', ');
       return `<li class="card">${avatar(person.fields, name, photoSrc)}<h2><a href="${esc(config.peoplePath)}/${esc(person.slug)}/">${esc(name)}</a></h2>${role ? `<p class="role-line">${esc(role)}</p>` : ''}</li>`;
     });
-  const body = `<header class="page-header"><h1>People</h1></header>
+  // The heading, the line under it and the browser's title are the site's own (config.list). A heading that
+  // already holds the site's name is the whole title.
+  const heading = config.list?.heading ?? 'People';
+  const line = config.list?.line ?? null;
+  const body = `<header class="page-header"><h1>${esc(heading)}</h1>${line ? `\n<p class="page-line">${esc(line)}</p>` : ''}</header>
 <div class="people-list">
 ${cards.length ? `<ul class="cards">${cards.join('\n')}</ul>` : '<p>No pages are published yet.</p>'}
 </div>`;
-  return shell(config, `People | ${config.siteName}`, `People who have spoken and written with ${config.siteName}`, listUrl(config), body);
+  const title = heading.includes(config.siteName) ? heading : `${heading} | ${config.siteName}`;
+  return shell(config, title, line ?? `People who have spoken and written with ${config.siteName}`, listUrl(config), body);
 }
 
 export function renderSitemap(config: SiteConfig, slugs: string[], talks: string[] = []): string {
