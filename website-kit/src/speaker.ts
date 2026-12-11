@@ -12,7 +12,8 @@
 //    5 Speaks about      grouped by category, one block for each topic in the person's own order: one line,
 //                        the best clip, small pictures of the related items, "See all N on this topic"
 //    6 Signature talks   a title and one line, and the item chosen for it as a card, or a tile with the title
-//    7 Other talks and content   what is not already shown above, under a heading for each kind
+//    7 Other talks and content   what is shown nowhere above, under a heading for each kind; left off when
+//                        nothing is left for it
 //
 // "Invite to speak" and its request form are part 2 and are not built.
 //
@@ -262,13 +263,37 @@ ${actions.length ? `<div class="sp-actions">${actions.join('')}</div>` : ''}
   const organizations = [...new Set(speaking.map((card) => text((card.own ?? card.items[0])?.outside?.organization) ?? parts.siteName))];
   if (organizations.length >= 2) add('spoken', 'Spoken at', `<ul class="sp-orgs">${organizations.map((o) => { const logo = logoOf(o); const inner = logo ? `${logo.img}<span class="sp-org-name">${esc(o)}</span>` : ''; return logo ? (logo.site ? `<li><a class="sp-org-link" href="${esc(logo.site)}">${inner}</a></li>` : `<li>${inner}</li>`) : `<li class="sp-org-plain"><span class="sp-org-name">${esc(o)}</span></li>`; }).join('')}</ul>`);
 
-  // What is shown above the last section as a topic's best clip (and, with migration 0030, as a signature talk):
-  // the last section leaves these out.
+  // What the sections above the last one show: the last section leaves all of it out, and is left off when
+  // nothing remains (her review of December 10, 2026: "'Other' leaves out every item shown anywhere above (best
+  // clips, the small pictures and the signature talks' items), and leave the section off when nothing is left").
+  // Until then only a topic's best clip and a signature talk's item were left out, so every other item of a
+  // topic showed twice. Every item of a topic is shown under that topic: the best clip as a card, up to five
+  // more as the small pictures, and all of them in "See all N on this topic" and in the ribbon. So every item
+  // that carries a topic of the page is left out, also one past the fifth small picture.
   const shownAbove = new Set<string>();
+  const speaks = speaksOf(parts);
+  const itemsOn = (topic: string): Item[] => parts.items.filter((item) => carries(item, topic)).sort(byNewest);
+  if (!off.has('speaks')) for (const s of speaks) for (const item of itemsOn(s.topic)) shownAbove.add(item.item_id);
+  // The signature talks, and the item chosen for each on this page (migration 0030).
+  const talks = records(f.signature_talks).map((t) => ({ title: text(t.title), description: text(t.description) })).filter((t): t is { title: string; description: string | null } => t.title !== null);
+  const chosen = (title: string): Item | null => {
+    const id = parts.signatureItems?.[title.trim().replace(/\s+/g, ' ').toLowerCase()];
+    return (id && parts.items.find((item) => item.item_id === id && item.kind !== 'event')) || null;
+  };
+  if (!off.has('talks')) for (const t of talks) { const item = chosen(t.title); if (item) shownAbove.add(item.item_id); }
+  // What is left for the last section. An event whose every recording and article is shown above is not listed
+  // again as a bare event.
+  const others = shownAbove.size === 0
+    ? cards
+    : cardsFor(parts.items.filter((item) => !shownAbove.has(item.item_id))).filter((card) => {
+        if (card.kind !== 'event' || card.items.length > 0 || !card.own) return true;
+        const whole = cards.find((c) => c.kind === 'event' && c.own?.item_id === card.own?.item_id);
+        return !whole || whole.items.length === 0;
+      });
+  const hasOthers = others.length > 0 && !off.has('everything');
 
   // 5. Speaks about: the person's topics in their order, under each topic's category. The category of the first
   // topic comes first.
-  const speaks = speaksOf(parts);
   if (speaks.length) {
     const groups: Array<{ category: string | null; topics: Speak[] }> = [];
     for (const s of speaks) {
@@ -277,11 +302,10 @@ ${actions.length ? `<div class="sp-actions">${actions.join('')}</div>` : ''}
       else groups.push({ category: s.category, topics: [s] });
     }
     const block = (s: Speak): string => {
-      const all = parts.items.filter((item) => carries(item, s.topic)).sort(byNewest);
+      const all = itemsOn(s.topic);
       // The best clip is the one chosen for this page. With none chosen it is the newest recording.
       const best = all.find((item) => item.item_id === s.best) ?? all.find(hasVideo) ?? all[0] ?? null;
       const rest = all.filter((item) => item !== best);
-      if (best && !off.has('speaks')) shownAbove.add(best.item_id);
       const [bestCard] = best ? cardsFor([best]) : [];
       let more = '';
       if (best && rest.length) {
@@ -308,12 +332,13 @@ ${story.dialogs}`;
     // "What is your event about?" One choice for each topic, "All topics" and "Other". Each is the label of a
     // hidden choice, so choosing works with a keyboard and without a script, and the stylesheet shows the chosen
     // topic's block alone. Choosing reaches nobody. Under "Other" an organizer types one line, which is the only
-    // thing the page ever sends, and the script opens "Other talks and content".
+    // thing the page ever sends. Its note points to "Other talks and content" only while the page has that section.
     const otherAction = safeUrl(opts.otherAction);
+    const pointer = hasOthers ? ' "Other talks and content", below, has the rest of the work on this page.' : '';
     const other = otherAction
       ? `<form method="post" action="${esc(otherAction)}" class="sp-other-form"><label for="sp-line">Describe your event in one line. Please leave out names and contact details.</label> <input id="sp-line" name="line" type="text" maxlength="200" required> <input class="tl-sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"> <button class="button">Send</button></form>
-<p class="sp-other-note">Only this one line is sent and kept, with the page it was sent from. No name and no email address are kept. "Other talks and content", below, has the rest of the work on this page.</p>`
-      : `<p class="sp-other-note">On the public page an event organizer types one line about their event here. "Other talks and content", below, has the rest of the work on this page.</p>`;
+<p class="sp-other-note">Only this one line is sent and kept, with the page it was sent from. No name and no email address are kept.${pointer}</p>`
+      : `<p class="sp-other-note">On the public page an event organizer types one line about their event here.${pointer}</p>`;
     const chooser = `<p class="sp-ask" id="sp-ask">What is your event about?</p>
 <input class="tl-f sp-pick sp-pick-0" type="radio" name="sp-pick" id="sp-pick-0" checked>
 ${speaks.map((_, i) => `<input class="tl-f sp-pick sp-pick-${i + 1}" type="radio" name="sp-pick" id="sp-pick-${i + 1}">`).join('\n')}
@@ -332,16 +357,10 @@ ${speaks.map((_, i) => `<input class="tl-f sp-pick sp-pick-${i + 1}" type="radio
   // item chosen for it on this page (migration 0030) as a card in the style of a best clip. A recording plays;
   // an article or an outside item leads to where it is. A talk with no item shows a colored tile with its title
   // in type (her review of November 21, 2026).
-  const talks = records(f.signature_talks).map((t) => ({ title: text(t.title), description: text(t.description) })).filter((t): t is { title: string; description: string | null } => t.title !== null);
   if (talks.length) {
-    const chosen = (title: string): Item | null => {
-      const id = parts.signatureItems?.[title.trim().replace(/\s+/g, ' ').toLowerCase()];
-      return (id && parts.items.find((item) => item.item_id === id && item.kind !== 'event')) || null;
-    };
     const blocks = talks.map((t) => {
       const item = chosen(t.title);
       const [card] = item ? cardsFor([item]) : [];
-      if (item && !off.has('talks')) shownAbove.add(item.item_id);
       return `<div class="sp-topic sp-sig">
 <h3>${esc(t.title)}</h3>
 <p class="sp-pitch">${t.description ? esc(t.description) : ''}</p>
@@ -378,18 +397,11 @@ ${speaks.map((_, i) => `<input class="tl-f sp-pick sp-pick-${i + 1}" type="radio
     add('recognition', 'Recognition', `<ul class="sp-recs">\n${recognition.map(recognitionCard).join('\n')}\n</ul>`);
   }
 
-  // 7. Other talks and content: every card but what is already shown above as a topic's best clip or as a
-  // signature talk. It is laid out like the topics: a heading for each kind (podcasts, talks, articles), the
-  // cards three across, newest first, on a neutral band, and it is open (her reviews of November 21, 2026). An
-  // event whose every recording and article is shown above is not listed again as a bare event.
-  const others = shownAbove.size === 0
-    ? cards
-    : cardsFor(parts.items.filter((item) => !shownAbove.has(item.item_id))).filter((card) => {
-        if (card.kind !== 'event' || card.items.length > 0 || !card.own) return true;
-        const whole = cards.find((c) => c.kind === 'event' && c.own?.item_id === card.own?.item_id);
-        return !whole || whole.items.length === 0;
-      });
-  if (others.length && !off.has('everything')) {
+  // 7. Other talks and content: every card of an item that is shown nowhere above (see `shownAbove`). It is laid
+  // out like the topics: a heading for each kind (podcasts, talks, articles), the cards three across, newest
+  // first, on a neutral band, and it is open (her reviews of November 21, 2026). With nothing left the page has
+  // no such section.
+  if (hasOthers) {
     const kinds: Array<[string, Card[]]> = [
       ['Podcasts', others.filter((card) => card.kind === 'episode')],
       ['Talks', others.filter((card) => card.kind !== 'episode' && card.kind !== 'article')],
