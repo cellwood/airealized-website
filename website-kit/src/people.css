@@ -538,6 +538,11 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
    2026). Each tint is mixed here from the site's own colors, so no color is written in this file. */
 .sp-category { padding: 1.4rem 1.5rem 1.9rem; border-radius: 14px; background: color-mix(in srgb, var(--air-teal) 15%, var(--air-white)); }
 .sp-category.sp-tint-b { background: color-mix(in srgb, var(--air-goldenrod) 15%, var(--air-white)); }
+/* Teal words on the teal tint are 4.23 to 1, under the 4.5 to 1 that WCAG AA asks of text (the accessibility check
+   of December 11, 2026). Inside that tint a link's words are the same teal with a little of the site's black mixed
+   in, which is 5.13 to 1: the link to a recording's own page, and the title of an article's card. On the goldenrod
+   tint the site's teal is 4.67 to 1 and stays. */
+.sp-category:not(.sp-tint-b) .tl-pages a, .sp-category:not(.sp-tint-b) a.hb-art-link { color: color-mix(in srgb, var(--air-teal) 88%, var(--air-black)); }
 .sp-category + .sp-category { margin-top: 1.5rem; }
 .people .hb-section .sp-category > h3 { margin: 0 0 1.2rem; font-size: calc(1rem + 1.3 * var(--air-step)); font-weight: var(--air-weight-bold); line-height: 1.15; color: var(--air-black); }
 /* One topic block across on a phone, two on a tablet, three on a laptop. A block's four parts (the topic, its
