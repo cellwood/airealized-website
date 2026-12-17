@@ -7,7 +7,8 @@
 //    1 the header        photo, name, title and company, location; beside them the speaking status,
 //                        "Contact on LinkedIn" and the speaker kit, as badges of one size
 //    2 About             the short bio, the current role, the two roles before it
-//    3 Speaker details   how they take part, travel and languages, as tags, beside About on a wide screen
+//    3 Speaker details   their expertise in their own words, then how they take part, travel and languages as
+//                        tags, beside About on a wide screen
 //    4 Spoken at         the organizations where they have spoken, from two organizations up: logo and name
 //    5 Speaks about      grouped by category, one block for each topic in the person's own order: one line,
 //                        the best clip, small pictures of the related items, "See all N on this topic"
@@ -240,11 +241,17 @@ ${actions.length ? `<div class="sp-actions">${actions.join('')}</div>` : ''}
     // A language is shown as it was typed, so a level in parentheses shows with it: "German (elementary)".
     ['Languages', strings(practical.languages)],
   ] as Array<[string, string[]]>).filter((d) => d[1].length > 0);
+  // Their expertise in their own words, one line for each (her note of December 16, 2026, decision 67). Before
+  // that the lines were kept on the record and off this page. A page is given only what the professional wrote or
+  // approved: a draft reaches the share link alone, like any draft. The lines are sentences, so each is a line of
+  // text and not a tag.
+  const expertise = strings(f.expertise);
   // The speaker details are the event organizer's. They stay while the person takes no invitations: that status
   // leaves off the "Invite to speak" form and nothing else (her answer of November 24, 2026, decision 36).
-  if (details.length && forOrganizer) {
+  if ((details.length || expertise.length) && forOrganizer) {
     const shown: Array<[string, string[]]> = [...(location ? [['Based in', [location]] as [string, string[]]] : []), ...details];
-    add('details', 'Speaker details', `<dl class="hb-details sp-details">${shown.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><ul class="sp-tags">${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>`).join('')}</dl>`);
+    const own = expertise.length ? `<div><dt>Expertise</dt><dd><ul class="sp-lines">${expertise.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>` : '';
+    add('details', 'Speaker details', `<dl class="hb-details sp-details">${own}${shown.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><ul class="sp-tags">${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>`).join('')}</dl>`);
   }
   // About on the left and the speaker details on the right, on a screen wide enough for both.
   if (sections.length - top === 2) sections.splice(top, 2, `<div class="sp-top">\n${sections[top]}\n${sections[top + 1]}\n</div>`);

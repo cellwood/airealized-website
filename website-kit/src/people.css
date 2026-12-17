@@ -654,6 +654,8 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
 .speaker .sp-details > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 0.75rem; align-items: baseline; }
 .speaker .sp-details dd { margin: 0; }
 .speaker .sp-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.4rem; }
+/* Their expertise in their own words: sentences, so lines of text and not tags. */
+.speaker .sp-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.9375rem; line-height: 1.45; }
 .speaker .sp-tags li { padding: 0.1rem 0.7rem; border: 1px solid color-mix(in srgb, var(--air-charcoal) 35%, var(--air-white)); border-radius: 999px; background: var(--air-white); font-size: 0.875rem; line-height: 1.4; white-space: nowrap; }
 @media (min-width: 900px) {
   .speaker .sp-top { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 4rem); align-items: start; }
