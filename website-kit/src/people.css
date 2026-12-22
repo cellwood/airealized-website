@@ -522,14 +522,15 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
 /* The pale tint of goldenrod that is behind the second category is also the background of a card (item 4 of her
    later list). */
 .speaker { --sp-pale: color-mix(in srgb, var(--air-goldenrod) 15%, var(--air-white)); }
-/* "Spoken at": each organization's logo with its name under it, the names on one line across a row. An
-   organization with no logo is a card with its name in it, in type a little larger than the names under the logos
-   (her later list of November 23, 2026, item 1; before that its name stood alone in large type). */
-.sp-orgs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 2.75rem; }
-.sp-orgs li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.45rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--air-charcoal); line-height: 1.3; }
-/* A logo that links to its organization's site keeps the look of one that does not (migration 0038). */
-.sp-orgs .sp-org-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.45rem; color: inherit; text-decoration: none; }
-.sp-orgs .sp-org-link:hover .sp-org-name, .sp-orgs .sp-org-link:focus-visible .sp-org-name { text-decoration: underline; }
+/* "Spoken at": each organization's logo by itself, with no name under it (her note of December 21, 2026,
+   decision 69; before that every logo had its name under it, and the row was lined up on the names). An
+   organization with no logo is a card with its name in it (her later list of November 23, 2026, item 1; before
+   that its name stood alone in large type). Logos and cards are centered on one line across a row. */
+.sp-orgs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2.75rem; }
+.sp-orgs li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--air-charcoal); line-height: 1.3; }
+/* A logo that links to its organization's site keeps the look of one that does not (migration 0038). With the
+   keyboard, the link shows the outline every link of the site shows. */
+.sp-orgs .sp-org-link { display: flex; flex-direction: column; align-items: center; justify-content: center; color: inherit; text-decoration: none; }
 .sp-orgs .sp-org-plain { box-sizing: border-box; justify-content: center; min-width: 8rem; max-width: 15rem; min-height: 4.5rem; padding: 0.6rem 1.1rem; border: 1px solid color-mix(in srgb, var(--air-charcoal) 30%, var(--air-white)); border-radius: 10px; background: var(--air-white); }
 .sp-orgs .sp-org-plain .sp-org-name { font-size: 1rem; font-weight: var(--air-weight-bold); line-height: 1.25; }
 /* A category stands out: a larger heading and a light tint of a brand color behind it, so it is plain where one

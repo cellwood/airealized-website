@@ -9,7 +9,8 @@
 //    2 About             the short bio, the current role, the two roles before it
 //    3 Speaker details   their expertise in their own words, then how they take part, travel and languages as
 //                        tags, beside About on a wide screen
-//    4 Spoken at         the organizations where they have spoken, from one organization up: logo and name
+//    4 Spoken at         the organizations where they have spoken, from one organization up: each by its logo, or
+//                        by its name in a card when there is no logo
 //    5 Speaks about      grouped by category, one block for each topic in the person's own order: one line,
 //                        the best clip, small pictures of the related items, "See all N on this topic"
 //    6 Signature talks   a title and one line, and the item chosen for it as a card, or a tile with the title
@@ -258,18 +259,21 @@ ${actions.length ? `<div class="sp-actions">${actions.join('')}</div>` : ''}
 
   // 4. Spoken at: each organization once, the newest first. One organization is enough for the section (her note
   // of December 17, 2026, decision 68). Before that it showed from two organizations up. An organization
-  // shows its logo, when the Platform holds one and the page was told where to load it, with its name under it,
-  // and its name alone otherwise. A logo links to the organization's site when the Platform was told the address
-  // (item 5 of her later list, migration 0038).
+  // shows its logo, when the Platform holds one and the page was told where to load it, and its name in a card
+  // otherwise. A logo links to the organization's site when the Platform was told the address (item 5 of her
+  // later list, migration 0038).
+  // No name is written under a logo (her note of December 21, 2026, decision 69): a logo that is the name itself
+  // read twice. Before that every logo had its organization's name under it.
   const logoOf = (name: string): { img: string; site: string | null } | null => {
     const logo = logoSrcOf(name);
     if (!logo) return null;
     const size = logo.width && logo.height ? ` width="${Math.round(logo.width)}" height="${Math.round(logo.height)}"` : '';
-    // The name is written under the logo, so the picture itself says nothing more.
-    return { img: `<img class="sp-logo" src="${esc(logo.src)}" alt=""${size} loading="lazy">`, site: logo.site };
+    // The picture now stands for the name, so the name is its text: a screen reader says it, and it shows where
+    // the picture does not load.
+    return { img: `<img class="sp-logo" src="${esc(logo.src)}" alt="${esc(name)}"${size} loading="lazy">`, site: logo.site };
   };
   const organizations = [...new Set(speaking.map((card) => text((card.own ?? card.items[0])?.outside?.organization) ?? parts.siteName))];
-  if (organizations.length >= 1) add('spoken', 'Spoken at', `<ul class="sp-orgs">${organizations.map((o) => { const logo = logoOf(o); const inner = logo ? `${logo.img}<span class="sp-org-name">${esc(o)}</span>` : ''; return logo ? (logo.site ? `<li><a class="sp-org-link" href="${esc(logo.site)}">${inner}</a></li>` : `<li>${inner}</li>`) : `<li class="sp-org-plain"><span class="sp-org-name">${esc(o)}</span></li>`; }).join('')}</ul>`);
+  if (organizations.length >= 1) add('spoken', 'Spoken at', `<ul class="sp-orgs">${organizations.map((o) => { const logo = logoOf(o); return logo ? (logo.site ? `<li><a class="sp-org-link" href="${esc(logo.site)}">${logo.img}</a></li>` : `<li>${logo.img}</li>`) : `<li class="sp-org-plain"><span class="sp-org-name">${esc(o)}</span></li>`; }).join('')}</ul>`);
 
   // What the sections above the last one show: the last section leaves all of it out, and is left off when
   // nothing remains (her review of December 10, 2026: "'Other' leaves out every item shown anywhere above (best
