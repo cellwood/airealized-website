@@ -818,9 +818,15 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
 
 /* "Invite to speak": the form an event organizer fills in. It is in the page from the start and shows when the
    header's badge is followed, so it needs no script. */
-.speaker .sp-invite { display: none; max-width: 44rem; margin: 0 auto; padding: 1.5rem var(--air-gutter) 2rem; }
-.speaker .sp-invite:target, .speaker .sp-invite.sp-invite-preview { display: block; }
-.speaker .sp-invite h2 { margin: 0 0 0.6rem; }
+.speaker .sp-invite { max-width: 44rem; margin: 0 auto; padding: 1.5rem var(--air-gutter) 2rem; }
+/* The form is the last thing on the page and is closed until its heading is pressed, or until "Invite to speak" in
+   the header is followed (decision 71; until December 28, 2026 it was hidden under the header until then). */
+.speaker .sp-invite > summary { cursor: pointer; padding: 0.4rem 0; }
+.speaker .sp-invite > summary h2 { display: inline; margin: 0; }
+.speaker .sp-invite[open] > summary { margin: 0 0 0.6rem; }
+/* The note the professional sees in place of the form, set apart from the page above it. */
+.speaker .sp-invite-here { width: min(44rem, calc(100% - 2 * var(--air-gutter))); margin: 2.5rem auto 2rem; padding: 1rem 1.2rem; box-sizing: border-box; border: 1px solid rgba(0, 0, 0, 0.25); border-left: 4px solid var(--air-teal); border-radius: 0.5rem; background: rgba(4, 120, 133, 0.08); }
+.speaker .sp-invite-here p { margin: 0; }
 .speaker .sp-invite fieldset { margin: 1.2rem 0 0; padding: 0.9rem 1rem 0.4rem; border: 1px solid rgba(0, 0, 0, 0.25); border-radius: 0.5rem; }
 .speaker .sp-invite legend { padding: 0 0.4rem; font-weight: 600; }
 .speaker .sp-invite .sp-f { margin: 0 0 0.9rem; }

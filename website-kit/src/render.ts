@@ -63,6 +63,8 @@ export type PageOptions = {
   // "Invite to speak" with its form, on a page that takes invitations: where the form is sent, or null as the
   // address in a preview, which shows the form and sends nothing. Left out, the page has "Contact on LinkedIn".
   invite?: { action: string | null; greeting?: string | null } | null;
+  // On a preview link and a share link: her note where the public page would offer the form (decision 71).
+  inviteNote?: boolean;
   // Version 3 with each section as a block as wide as the window, white and pale gray in turn. A look she asked
   // to see first (December 4, 2026): only a preview or a share link that asks for it gives it.
   sectionBands?: boolean;
@@ -211,7 +213,7 @@ export function renderPersonPage(person: Person, structuredData: unknown, config
   const body = speaker
     ? speakerBody(
         { siteName: config.siteName, name, role, avatar: avatar(f, name, photoSrc), paragraphs, linkedin, fields: f, items, hidden: person.hidden_sections ?? [], speaks: person.speaks, view: person.page_view ?? null, drafts: person.drafts ?? null, logos: person.logos ?? null, signatureItems: person.signature_items ?? null },
-        { pictureSrc: page.pictureSrc ?? (() => null), talkHref, speakerKitHref: page.speakerKitHref, logoSrc: page.logoSrc, otherAction: page.otherAction, sectionBands: page.sectionBands === true, invite: page.invite ? { action: page.invite.action, privacyPolicyUrl: config.privacyPolicyUrl, greeting: page.invite.greeting ?? null } : null },
+        { pictureSrc: page.pictureSrc ?? (() => null), talkHref, speakerKitHref: page.speakerKitHref, logoSrc: page.logoSrc, otherAction: page.otherAction, sectionBands: page.sectionBands === true, inviteNote: page.inviteNote === true, invite: page.invite ? { action: page.invite.action, privacyPolicyUrl: config.privacyPolicyUrl, greeting: page.invite.greeting ?? null } : null },
       )
     : hub
     ? hubBody(

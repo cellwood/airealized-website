@@ -30,7 +30,7 @@ import { dateOf, esc, safeUrl, text, typeSign } from './parts.ts';
 import type { Card, TimelineOptions } from './timeline.ts';
 import { cardHtml, cardsOf, everyItem, storyHtml } from './timeline.ts';
 import { AUDIENCE, articleCard, playsVideo, podcastCard } from './hub.ts';
-import { inviteForm } from './invite.ts';
+import { inviteForm, inviteNote } from './invite.ts';
 import type { Invite } from './invite.ts';
 
 export type SpeakerOptions = TimelineOptions & {
@@ -42,6 +42,9 @@ export type SpeakerOptions = TimelineOptions & {
   // "Invite to speak" with its form (R79). Only a page that takes invitations is given it: then the header's way
   // to reach the person is the form, in place of the LinkedIn profile. A preview gives it with no address to send to.
   invite?: Invite | null;
+  // What the professional sees in place of the form, on their preview link and their share link: her note, where
+  // the public page would offer the form (decision 71). The caller says whether it would.
+  inviteNote?: boolean;
   // A look she asked to see before anything changes (her note of December 4, 2026, 2:18 pm): each section of the
   // page as a block as wide as the window, white and pale gray in turn, with no tint behind a category. Only a
   // preview or a share link that asks for it gives it. It adds the class "sp-bands", and the stylesheet does the rest.
@@ -172,7 +175,10 @@ export function speakerBody(parts: SpeakerParts, opts: SpeakerOptions): string {
   // Only an ordinary web address is a place to send the form to. A preview gives none, and shows the form with its button off.
   const inviteAt = opts.invite && opts.invite.action !== null ? safeUrl(opts.invite.action) : null;
   const invite: Invite | null = !opts.invite || status !== 'open' ? null : opts.invite.action === null ? opts.invite : inviteAt ? { ...opts.invite, action: inviteAt } : null;
-  const inviting = invite !== null;
+  // The professional's own views have no form. Where the public page would offer one, they have her note in its
+  // place, and the header's badge leads to the note as it will lead to the form.
+  const noting = invite === null && opts.inviteNote === true && status === 'open';
+  const inviting = invite !== null || noting;
   const actions = [
     status && STATUS[status] ? `<p class="sp-status ${taking ? 'sp-open' : 'sp-closed'}">${esc(STATUS[status])}</p>${draft('speaking_status')}` : '',
     inviting ? '<a class="sp-badge sp-badge-invite" href="#invite">Invite to speak</a>' : parts.linkedin ? `<a class="sp-badge" href="${esc(parts.linkedin)}" rel="me">Contact on LinkedIn</a>` : '',
@@ -427,8 +433,8 @@ ${kinds.filter(([, list]) => list.length > 0).map(([name, list]) => `<div class=
 
   return inNewWindow(`<article class="person hub speaker${opts.sectionBands ? ' sp-bands' : ''}">
 ${header}
-${invite ? inviteForm(parts.name, invite) : ''}
 ${sections.length ? `<div class="person-body">\n${sections.join('\n')}\n</div>` : ''}
+${invite ? inviteForm(parts.name, invite) : noting ? inviteNote() : ''}
 </article>`);
 }
 

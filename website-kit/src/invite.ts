@@ -1,8 +1,12 @@
 // "Invite to speak": the form an event organizer fills in on version 3 of a person page (R33, R79, decisions 29,
 // 30 and 32). The site's public build shows it on a page that takes invitations, and the browser sends it straight
 // to the Platform's reader. The site keeps no copy.
-// The form needs no script: the badge in the header is a link to it, and it shows when the link is followed.
+// The form is the last thing on the page, after "Other talks and content", and is closed until a visitor opens it
+// (her note of December 22, 2026, decision 71; until then it opened right under the header). The badge in the
+// header is a link to it, and the page's script opens it when the link is followed. With no script the link still
+// goes to the form, and the visitor opens it there.
 // A preview shows the same form with its button off, so it can be reviewed, and sends nothing.
+// What the professional sees, on their preview link and their share link, has no form: a note stands in its place.
 import { esc } from './parts.ts';
 
 export type Invite = {
@@ -46,8 +50,8 @@ const THREE: Array<[string, string]> = [['yes', 'Yes'], ['none', 'None'], ['to_d
 export function inviteForm(name: string, invite: Invite): string {
   const live = invite.action !== null;
   const who = (invite.greeting ?? '').trim() || (name.trim().split(/\s+/)[0] ?? name);
-  return `<section id="invite" class="sp-invite${live ? '' : ' sp-invite-preview'}" aria-labelledby="sp-invite-h">
-<h2 id="sp-invite-h">Invite ${esc(name)} to speak</h2>
+  return `<details id="invite" class="sp-invite${live ? '' : ' sp-invite-preview'}">
+<summary><h2 id="sp-invite-h">Invite ${esc(name)} to speak</h2></summary>
 ${live ? '' : '<p class="sp-invite-note"><strong>Preview.</strong> The public page shows this form once the form is on for the site and an address is set on the record. Nothing is sent from a preview.</p>'}
 <p>Submit your event details and we'll forward your full submission, including your email address, to ${esc(who)}, so ${esc(who)} can reply to you directly.</p>
 <form method="post"${live ? ` action="${esc(invite.action as string)}"` : ''}>
@@ -81,8 +85,17 @@ ${text('iv-email', 'organizer_email', 'Your email address', { required: true, ma
 <p class="sp-f sp-check"><label><input type="checkbox" name="keep_informed" value="true"> ${esc(KEEP_INFORMED)}</label></p>
 </fieldset>
 <input class="tl-sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p class="sp-invite-send"><button class="button"${live ? '' : ' disabled'}>Send the invitation</button> <a href="#">Close this form</a></p>
+<p class="sp-invite-send"><button class="button"${live ? '' : ' disabled'}>Send the invitation</button> <a href="#invite" data-invite-close>Close this form</a></p>
 <p class="sp-invite-small">Each submission is screened for spam and then forwarded to the speaker. A speaker who is interested replies to you directly. If the speaker declines, you will receive a short note to let you know.${invite.privacyPolicyUrl ? ` <a href="${esc(invite.privacyPolicyUrl)}">Privacy policy</a>` : ''}</p>
 </form>
-</section>`;
+</details>`;
+}
+
+// Her words of December 22, 2026 for what the professional sees where organizers will see the form.
+export const INVITE_NOTE = 'Event organizers will see a short form here to invite you. Invitations are screened for spam and sent to the address you gave us, which is never shown.';
+
+// The note in place of the form, on a preview link and a share link. It has the form's place and its anchor, so the
+// header's "Invite to speak" leads to it.
+export function inviteNote(): string {
+  return `<aside id="invite" class="sp-invite-here" aria-label="Invite to speak"><p>${esc(INVITE_NOTE)}</p></aside>`;
 }

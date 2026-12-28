@@ -574,10 +574,30 @@ function players() {
   }
 }
 
+// "Invite to speak" in the header opens the invitation form, which is the last thing on the page and closed until
+// then. A page that was opened at the form's address opens it too. "Close this form" closes it. Without this
+// script the link still goes to the form, and the visitor opens it by its heading.
+function invitation() {
+  const form = document.getElementById('invite');
+  if (!form || form.tagName !== 'DETAILS') return;
+  const open = () => { form.open = true; };
+  if (location.hash === '#invite') open();
+  window.addEventListener('hashchange', () => { if (location.hash === '#invite') open(); });
+  for (const link of document.querySelectorAll('a[href="#invite"]')) {
+    link.addEventListener('click', (event) => {
+      if (!link.hasAttribute('data-invite-close')) return open();
+      event.preventDefault();
+      form.open = false;
+      form.scrollIntoView({ block: 'nearest' });
+    });
+  }
+}
+
 if (typeof document !== 'undefined') {
   arrows();
   rows();
   lists();
   ribbons();
   players();
+  invitation();
 }
