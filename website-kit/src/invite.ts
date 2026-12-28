@@ -29,6 +29,9 @@ export const TIME_ZONES: Array<[string, string[]]> = [
     'India Time', 'Singapore Time', 'China Time', 'Japan Time', 'Australian Eastern Time (Sydney)', 'New Zealand Time',
   ]],
 ];
+// The session lengths the form offers, as the words that are kept (migration 0063). "Other" opens a box for the
+// organizer's own words.
+export const SESSION_LENGTHS = ['15 minutes', '30 minutes', '45 minutes', '60 minutes'];
 // How an event is held. "Hybrid" is in person and virtual at once (her item 10).
 export const ATTENDANCE: Array<[string, string]> = [['in_person', 'In person'], ['virtual', 'Virtual'], ['hybrid', 'Hybrid']];
 
@@ -45,7 +48,7 @@ const radios = (name: string, legend: string, choices: Array<[string, string]>, 
 const THREE: Array<[string, string]> = [['yes', 'Yes'], ['none', 'None'], ['to_discuss', 'To discuss']];
 
 // The form in her order of November 24, 2026 (items 9 to 11 of her message of 12:53 pm). It does not name the
-// site: it says "we". The venue and the city show for an event held in person or both ways, and the moderator's
+// site: it says "we". The venue shows for an event held in person or both ways (the city always, since migration 0063), and the moderator's
 // name for a panel, by the stylesheet alone: a browser that cannot do that shows them always.
 export function inviteForm(name: string, invite: Invite): string {
   const live = invite.action !== null;
@@ -59,24 +62,28 @@ ${live ? '' : '<p class="sp-invite-note"><strong>Preview.</strong> The public pa
 ${text('iv-event', 'event_name', 'Event name', { required: true, max: 200 })}
 ${text('iv-about', 'event_description', 'Describe the event in one sentence', { required: true, max: 300 })}
 ${text('iv-topic', 'topic', 'Topic', { required: true, max: 200 })}
-${text('iv-link', 'event_link', 'Event link', { optional: true, max: 600, type: 'url', hint: 'It starts with https://' })}
+${text('iv-link', 'event_link', 'Event link', { required: true, max: 600, type: 'url', hint: 'It starts with https://' })}
 ${radios('attendance', 'How is the event held?', ATTENDANCE, ' sp-mode')}
 <div class="sp-where">
 ${text('iv-venue', 'venue', 'Venue', { optional: true, max: 160, hint: 'For example, Javits Center or the Hyatt Regency' })}
-${text('iv-city', 'city', 'City', { max: 120 })}
 </div>
+${text('iv-city', 'city', 'City', { required: true, max: 120, hint: 'For a virtual event too, for the time zone' })}
 ${date('iv-date', 'event_date', 'Date', true)}
 ${text('iv-time', 'presentation_time', 'Presentation time', { optional: true, max: 40, hint: 'For example, 2:30 pm' })}
 <p class="sp-f"><label for="iv-zone">Time zone</label><select id="iv-zone" name="time_zone" required><option value="">Choose one</option>${TIME_ZONES.map(([group, zones]) => `<optgroup label="${esc(group)}">${zones.map((z) => `<option>${esc(z)}</option>`).join('')}</optgroup>`).join('')}</select></p>
+<p class="sp-f"><label for="iv-length">Session length <span class="sp-opt">(optional)</span></label><select id="iv-length" name="session_length"><option value="">Choose one</option>${SESSION_LENGTHS.map((l) => `<option>${esc(l)}</option>`).join('')}<option value="other">Other</option></select></p>
+<div class="sp-len-other">
+${text('iv-length-other', 'session_length_other', 'Other session length', { optional: true, max: 60 })}
+</div>
 <p class="sp-f"><label for="iv-format">Format</label><select id="iv-format" name="format" required><option value="">Choose one</option><option value="keynote">Keynote</option><option value="presentation">Presentation</option><option value="panel">Panel</option><option value="moderator">Moderator</option><option value="workshop">Workshop</option></select></p>
 <div class="sp-mod">
 ${text('iv-moderator', 'moderator_name', 'The moderator\'s name', { optional: true, max: 120 })}
 </div>
 ${text('iv-size', 'audience_size', 'Audience size', { required: true, max: 60, hint: 'For example, about 200' })}
-${text('iv-who', 'audience_who', 'Who attends', { optional: true, max: 200, hint: 'For example, engineering leaders at software companies' })}
+${text('iv-who', 'audience_who', 'Attendee profile', { optional: true, max: 200, hint: 'For example, engineering leaders at software companies' })}
 ${radios('honorarium', 'Is there an honorarium?', THREE)}
 ${radios('travel_covered', 'Is travel covered?', THREE)}
-${date('iv-by', 'answer_by', 'Date you need an answer by', false)}
+${date('iv-by', 'answer_by', 'Date you need an answer by', true)}
 </fieldset>
 <fieldset><legend>You</legend>
 ${text('iv-name', 'organizer_name', 'Your name', { required: true, max: 120, autocomplete: 'name' })}

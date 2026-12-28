@@ -9,3 +9,6 @@ export function tap(x: number, width: number): -1 | 1;
 export function swipe(dx: number, dy: number): 'next' | 'previous' | 'close' | null;
 export function clock(seconds: number): string;
 export function waveHeights(seed: string, count: number): number[];
+
+export const EVENT_FIELDS: string[];
+export function eventDetails(values: unknown): Record<string, string>;

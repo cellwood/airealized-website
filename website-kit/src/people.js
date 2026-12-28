@@ -3,8 +3,11 @@
 // The page works without it: the cards scroll sideways, the filter chips filter, and a card opens its list view.
 // With it, a card opens its story ribbon: the items of the appearance one after another, each in a frame, with
 // progress bars across the top. It also adds the row's arrows, which show only when the row holds more cards than
-// fit. It reads nothing about the visitor and keeps nothing. The only thing it talks to is the YouTube player it
-// puts in a frame: it tells that player to play, pause and turn its sound on or off, and hears when a video ends.
+// fit. It reads nothing about the visitor. The only thing it talks to is the YouTube player it puts in a frame: it
+// tells that player to play, pause and turn its sound on or off, and hears when a video ends.
+// It keeps one thing, and only in the visitor's own browser: when an organizer sends an invitation, the event's
+// details stay in that tab until it is closed, so the next invitation to another speaker starts with them filled
+// in (her note of December 28, 2026). Nothing about the organizer is kept, and nothing is sent anywhere.
 
 // ------------------------------------------------------------------------------------------------ the parts with no page in them
 
@@ -574,12 +577,50 @@ function players() {
   }
 }
 
+// The details of an event that stay for the organizer's next invitation in the same tab: its name, link, dates,
+// place and format (her list of December 28, 2026). Not the organizer's name, organization or email address, and
+// nothing that differs from one speaker to the next.
+export const EVENT_FIELDS = ['event_name', 'event_link', 'event_date', 'answer_by', 'attendance', 'venue', 'city', 'time_zone', 'format'];
+const KEPT_EVENT = 'invitation-event';
+
+// What is kept of a set of form values, or filled in from what was kept: the event's fields only, each a string
+// of ordinary length. Anything else in the store is dropped.
+export function eventDetails(values) {
+  const kept = {};
+  if (values === null || typeof values !== 'object') return kept;
+  for (const name of EVENT_FIELDS) {
+    const value = values[name];
+    if (typeof value === 'string' && value.trim() !== '' && value.length <= 700) kept[name] = value;
+  }
+  return kept;
+}
+
+function eventMemory(form) {
+  const inputs = form.querySelector('form');
+  if (!inputs || !inputs.getAttribute('action')) return;
+  let store = null;
+  try { store = window.sessionStorage; } catch { return; }
+  try {
+    const kept = eventDetails(JSON.parse(store.getItem(KEPT_EVENT) ?? 'null'));
+    for (const [name, value] of Object.entries(kept)) {
+      const field = inputs.elements[name];
+      if (field && !field.value) field.value = value;
+    }
+  } catch { /* nothing was kept, or it could not be read */ }
+  inputs.addEventListener('submit', () => {
+    const values = {};
+    for (const name of EVENT_FIELDS) values[name] = inputs.elements[name]?.value;
+    try { store.setItem(KEPT_EVENT, JSON.stringify(eventDetails(values))); } catch { /* the browser keeps nothing: the next form starts empty */ }
+  });
+}
+
 // "Invite to speak" in the header opens the invitation form, which is the last thing on the page and closed until
 // then. A page that was opened at the form's address opens it too. "Close this form" closes it. Without this
 // script the link still goes to the form, and the visitor opens it by its heading.
 function invitation() {
   const form = document.getElementById('invite');
   if (!form || form.tagName !== 'DETAILS') return;
+  eventMemory(form);
   const open = () => { form.open = true; };
   if (location.hash === '#invite') open();
   window.addEventListener('hashchange', () => { if (location.hash === '#invite') open(); });

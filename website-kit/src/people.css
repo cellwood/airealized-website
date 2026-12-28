@@ -846,9 +846,10 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
    item 10 of November 24, 2026). The stylesheet shows and hides them from the choices made, with no script. A
    browser that cannot tell shows them always. */
 .speaker .sp-invite form:has(input[name="attendance"][value="virtual"]:checked) .sp-where { display: none; }
-.speaker .sp-invite .sp-mod { display: none; }
+.speaker .sp-invite .sp-mod, .speaker .sp-invite .sp-len-other { display: none; }
+.speaker .sp-invite form:has(#iv-length option[value="other"]:checked) .sp-len-other { display: block; }
 .speaker .sp-invite form:has(#iv-format option[value="panel"]:checked) .sp-mod { display: block; }
-@supports not selector(:has(*)) { .speaker .sp-invite .sp-mod { display: block; } }
+@supports not selector(:has(*)) { .speaker .sp-invite .sp-mod, .speaker .sp-invite .sp-len-other { display: block; } }
 
 /* The sign of an item's kind, in front of its line on a card (her note of December 3, 2026; on every person page
    since 6:00 pm that day, decision 54). It is drawn in the page's teal at the height of the text beside it. */
