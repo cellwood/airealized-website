@@ -870,3 +870,21 @@ a.hb-art-link:hover .hb-art-title { text-decoration: underline; text-decoration-
 .sp-rec-text { min-width: 0; }
 .sp-rec-title { display: block; font-size: 0.98rem; font-weight: var(--air-weight-bold); line-height: 1.3; }
 .sp-rec-rest { display: block; margin-top: 0.25rem; font-size: 0.82rem; line-height: 1.35; color: var(--air-charcoal); }
+
+/* A location chosen from the lists, on the share link (migration 0066). The first five rules are the ones the
+   control center uses (PLACE_CSS in lib/place.ts): the state and the metro region show for the United States, the
+   city for any other country, and the box for a country that is not on the list. A browser without ":has" shows
+   every field. */
+.place .place-us,.place .place-elsewhere,.place .place-other-country{display:none}
+.place:has(select[name="place_country"] option[value="US"]:checked) .place-us{display:block}
+.place:has(select[name="place_country"] option[value="other"]:checked) .place-other-country{display:block}
+.place:has(select[name="place_country"] option:checked:not([value=""]):not([value="US"]):not([value="other"])) .place-elsewhere{display:block}
+@supports not selector(:has(*)){.place .place-us,.place .place-elsewhere,.place .place-other-country{display:block}}
+.place select{max-width:100%}
+.rv .place { border: 0; margin: 0 0 0.6rem; padding: 0; min-width: 0; }
+.rv .place legend { padding: 0; font-weight: 600; }
+.rv .place label { display: block; margin: 0 0 0.75rem; }
+.rv .place legend { margin: 0 0 0.35rem; }
+.rv .place p, .rv-form > p { margin: 0 0 0.6rem; }
+.rv .place select, .rv .place input[type="text"], .rv-form select[multiple], .rv-form input[name="languages_other"] { display: block; width: 100%; max-width: 32rem; box-sizing: border-box; }
+.rv .place .muted, .rv-form .muted { display: block; font-size: 0.9em; opacity: 0.8; }
