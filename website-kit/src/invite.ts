@@ -93,7 +93,7 @@ ${text('iv-email', 'organizer_email', 'Your email address', { required: true, ma
 </fieldset>
 <input class="tl-sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="sp-invite-send"><button class="button"${live ? '' : ' disabled'}>Send the invitation</button> <a href="#invite" data-invite-close>Close this form</a></p>
-<p class="sp-invite-small">Each submission is screened for spam and then forwarded to the speaker. A speaker who is interested replies to you directly. If the speaker declines, you will receive a short note to let you know.${invite.privacyPolicyUrl ? ` <a href="${esc(invite.privacyPolicyUrl)}">Privacy policy</a>` : ''}</p>
+<p class="sp-invite-small">Each submission is screened for spam and then forwarded to the speaker. If the speaker is interested, we introduce you both by email. If the speaker declines, you will receive a short note to let you know.${invite.privacyPolicyUrl ? ` <a href="${esc(invite.privacyPolicyUrl)}">Privacy policy</a>` : ''}</p>
 </form>
 </details>`;
 }
